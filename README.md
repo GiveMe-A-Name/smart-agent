@@ -40,6 +40,7 @@ The repository currently contains skills covering common engineering workflows:
 
 - `brainstorming`: collaboratively exploring open ideas and problems to make the possibility space clearer
 - `explain-pr`: briefly explaining a PR's problem, approach, and resulting changes in conversation, grounded in the actual diff
+- `quick-read`: distilling a report or document into plain, concrete 1–2 sentence answers covering what problem it solves and how it solves it
 - `code-review`: performing structured review of code changes
 - `receiving-code-review`: evaluating reviewer feedback before accepting or pushing back
 - `writing-good-skills`: designing compact, reusable skill instructions
