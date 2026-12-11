@@ -45,6 +45,7 @@ The repository currently contains skills covering common engineering workflows:
 - `receiving-code-review`: evaluating reviewer feedback before accepting or pushing back
 - `writing-good-skills`: designing compact, reusable skill instructions
 - `writing-plans`: turning settled goals into scoped, verifiable execution plans
+- `know-me`: calibrating global dialogue tension and reasoning defaults across Claude Code, Codex, and Antigravity CLI, or rolling over repo-scoped open questions in `AGENTS.md` / `CLAUDE.md` from recent conversations
 
 ## Installation
 
