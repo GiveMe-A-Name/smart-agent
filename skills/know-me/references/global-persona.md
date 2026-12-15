@@ -18,13 +18,7 @@ Read the existing `SHARED_PERSONA` block (if present) from all three files first
 
 ## Synthesis Rules
 
-- Cover only two thin cross-repo angles:
-  - **Dialogue tension:** how to push back, avoid fluff or sycophancy, admit flaws, and test contradictions.
-  - **Shared reasoning baseline:** skip beginner recaps; surface boundaries, counterexamples, and ROI by default.
-- **Hard cap:** **≤ 5 rules total** inside the fence (no minimum floor, no forced subheadings).
-- **Merge and prune:** combine overlapping rules into one crisp principle; omit default habits models already follow (e.g., answering every question asked).
-- **Internal evidence threshold:** every candidate must be backed internally by **≥ 2–3 distinct sessions** where default agent behavior caused friction, pushback, or wasted basics.
-- Keep repo-specific facts, domain catalogs, facts derivable from code/git, and open questions out of global scope.
+Use the shared evidence and pruning rules in `SKILL.md`. Keep only preferences that remain useful across projects, such as how to handle disagreement, explain tradeoffs, or calibrate detail. Exclude guidance that depends on a particular repository's conventions or constraints.
 
 ## Write After Approval
 

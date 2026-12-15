@@ -1,23 +1,23 @@
 ---
 name: know-me
-description: "Calibrate how AI agents collaborate with the user from the past month of local Claude Code, Codex, and Antigravity CLI conversations—updating either global dialogue tension and reasoning defaults across all three CLIs or repo-scoped open questions in AGENTS.md / CLAUDE.md. Use when the user asks the agent to know them better, review or calibrate dialogue style, refresh repo open questions, or sync AGENTS.md / CLAUDE.md from recent chats."
+description: "Learn global or repository-specific collaboration guidance from the past month of local Claude Code, Codex, and Antigravity CLI conversations. Use when the user asks the agent to know them better, calibrate dialogue or reasoning, learn from repeated corrections or project pitfalls, or update AGENTS.md / CLAUDE.md from recent chats."
 ---
 
 # Know Me
 
-Calibrate how agents talk and reason with the user using recent multi-CLI conversation history—keeping instructions thin, zero-based, and human-approved.
+What could a future agent have known upfront to avoid the same collaboration friction or user corrections?
 
 ## 1. Confirm Scope First
 
-Choose between two isolated scopes (or both if explicitly requested):
-- **Global (`global`):** cross-repo dialogue tension and thin shared reasoning baseline, synced across Claude Code, Codex, and Antigravity CLI.
-- **Repository (`repo`):** rolling active open questions (活问题) scoped strictly to the current repository.
+Choose one scope unless the user explicitly requests both.
+- **Global (`global`)** covers collaboration and reasoning preferences that apply across repositories.
+- **Repository (`repo`)** covers collaboration preferences, judgment calls, and recurring pitfalls specific to the current repository.
 
 **If the user's request does not clearly specify global vs. repo, ask first before extracting logs or drafting.**
 
-Once scope is clear, read **only** the matching reference(s):
+Once scope is clear, read **only** the matching references.
 - Global → [references/global-persona.md](references/global-persona.md)
-- Repo → [references/repo-open-questions.md](references/repo-open-questions.md)
+- Repo → [references/repo-guidance.md](references/repo-guidance.md)
 
 ## 2. Extract Logs via the Bundled Script
 
@@ -31,10 +31,14 @@ python3 "<skill-dir>/scripts/extract_cli_logs.py" --days 30 --max-chars 60000
 python3 "<skill-dir>/scripts/extract_cli_logs.py" --days 30 --repo "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" --max-chars 60000
 ```
 
-## 3. Shared Synthesis & Approval Invariants
+## 3. Derive Guidance for Each Scope
 
-Apply these rules to every scope:
-- **Internal evidence gate:** Back every candidate internally with recurring cross-session evidence per the scope reference. Exclude facts derivable from code or git history, one-off issues, and generic platitudes. Normalize relative time references to absolute `YYYY-MM-DD` dates.
-- **No minimum floor, merge aggressively:** Respect the scope's hard cap (**≤ 5 items**; 0 is valid—never pad). Merge overlapping ideas into one dense line and skip baseline habits models already follow.
-- **Zero-noise proposal:** Present the **entire** current set alongside the **entire** proposed set (marking keep / rewrite / add / retire, target files, and final count) so the user can make subtraction tradeoffs at a glance. **Omit raw quotes and session citations from the proposal**; reveal supporting evidence only if asked.
-- **Propose first, write only after approval:** Never modify any file before explicit user confirmation. Edit only inside the exact fence markers defined in the scope reference; never touch content outside the fence.
+- **Require recurrence.** For each rule, identify the same collaboration friction or user correction in **at least two distinct sessions** within scope. Repeated mentions of one incident count once. Never generalize from a single incident, regardless of severity or predicted recurrence.
+- **Check preventive value.** Identify what the agent would have done differently in those sessions. Skip guidance already enforced by other instructions, code, or automation. Omit generic advice and facts readily available from code or git.
+- **Reassess the whole set.** Merge overlapping rules and propose retiring stale or unsupported ones. Write one actionable principle per line, omitting incident narratives. Normalize relative dates to `YYYY-MM-DD`. Keep **0–5 rules per scope**.
+
+## 4. Propose Before Writing
+
+Show the complete current and proposed sets side by side, marking keep / rewrite / add / retire, target files, and final counts. Keep quotes and session references private unless the user asks for evidence.
+
+Wait for explicit approval before editing. Change only the approved blocks defined in the matching reference. Preserve all surrounding content.
