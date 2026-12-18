@@ -46,6 +46,7 @@ The repository currently contains skills covering common engineering workflows:
 - `writing-good-skills`: designing compact, reusable skill instructions
 - `writing-plans`: turning settled goals into scoped, verifiable execution plans
 - `know-me`: turning recurring collaboration friction and user corrections from recent CLI conversations into global preferences or repository-specific guidance in `AGENTS.md` / `CLAUDE.md`
+- `check-decisions`: checking the current discussion or proposal for remaining uncertainties or unstated assumptions that require a human decision (invoked explicitly with `/check-decisions`)
 
 ## Installation
 
