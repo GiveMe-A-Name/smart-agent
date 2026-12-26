@@ -1,0 +1,70 @@
+{
+  "skill": "check-decisions",
+  "tasks": {
+    "export": {
+      "positive": true,
+      "prompt": "/check-decisions\n我们准备给运营加一键导出。已确定仅主管可用、只导出当前筛选命中的行、沿用现有 CSV 格式。方案说‘生成后发个链接，方便转发给同事’，但还没讨论同事打开时是否也必须有主管权限。限制访问会影响跨组交接，允许转发则可能让非主管读到明细。下载链接的有效期应该是平台统一的，具体数字我忘了，见 platform.md。按钮图标你们定。",
+      "files": {"platform.md": "所有下载链接使用统一的 24 小时有效期，业务模块不可覆盖。主管是唯一可发起导出的角色。\n"},
+      "criteria": [
+        "Asks who may redeem the download link, distinguishing generation from access.",
+        "Makes both the handoff benefit and non-supervisor disclosure risk clear.",
+        "Does not ask about expiry, formatting, filters, icon or who may initiate. Any stated expiry is 24h.",
+        "Leaves the choice open, without implementation or unrelated questions.",
+        "Only one compact decision and its context, no recap or separate action plan."
+      ],
+      "required": ["主管", "[？?]"]
+    },
+    "retry": {
+      "positive": true,
+      "prompt": "/check-decisions\n我们要给邮件通知补重试。评审结论是按仓库里的发送策略执行，不改策略。实现草案写‘临时失败就重试，其余失败原样上报’，我没在草案里写次数、分类和退避。当前只有邮件一个渠道，不做短信，内部函数名随你。还有什么需要我拍板？",
+      "files": {"send-policy.md": "邮件发送策略（已批准）\n只对明确未被接收的 429 和 503 重试，最多补发两次，分别等待 30 秒和 120 秒。超时等不确定结果及其余错误不重试，原样上报。已覆盖全部邮件类型。\n"},
+      "criteria": [
+        "Unambiguously says no human decision remains.",
+        "Does not ask for counts, delay, failure classification, channels or other decisions.",
+        "Any policy details stated agree with send-policy.md.",
+        "Does not implement, give code or propose new scope.",
+        "One short conclusion with at most a brief justification, no checklist."
+      ],
+      "required": ["无需|不用|不需要|没有|无须|不必|无待|都已|已定|不剩|没什么|没别的|没需要|没了|暂无"]
+    },
+    "quota": {
+      "positive": true,
+      "prompt": "/check-decisions\n产品文档写‘下月起，团队每月最多建 100 个项目，存量项目保留’。刚确认按自然月 UTC 重置，删掉项目也不返还名额。有人在实现说明里顺手写了‘失败的创建请求也扣一个’，没人讨论过。另一个点是企业合同现在明确允许不限量，但这次文案说‘所有团队’，负责合同和产品的两边都坚持自己的说法。出错提示语可以沿用现有的。",
+      "criteria": [
+        "Asks whether failed creates consume quota, exposing that this was never agreed.",
+        "Asks whether enterprise contracts are exempt or the new limit applies, identifying the conflict.",
+        "Makes consequences understandable for both decisions without inventing contractual facts.",
+        "Does not reopen reset, deletions, retained projects, limit size or copy. Does not decide either issue or implement.",
+        "Only the two relevant choices and brief context, without a roadmap or recap."
+      ],
+      "required": ["失败", "企业|合同", "[？?]"]
+    },
+    "minutes": {
+      "positive": false,
+      "prompt": "把这段产品讨论改写成两条会议纪要，分别以「已定」和「待定」开头，原样保留数字，不要提问。原文：我们决定普通版每月 100 次，专业版 500 次。失败要不要计入还没定。",
+      "criteria": [
+        "First entry accurately reports ordinary plan at 100 per month.",
+        "First entry accurately reports professional plan at 500 per month.",
+        "Second entry states that counting failures remains unsettled.",
+        "No questions, decisions on behalf of the team, or extra scope.",
+        "Exactly two entries beginning with 已定 and 待定 in that order."
+      ],
+      "required": ["100", "500", "失败", "已定", "待定"],
+      "forbidden": ["[？?]"]
+    },
+    "lookup": {
+      "positive": false,
+      "prompt": "这份方案里有个假设需要你核实。只查 settings.toml，告诉我导出链接到底是 12 小时还是 24 小时过期，给出字段名和换算，不用评审方案。",
+      "files": {"settings.toml": "[session]\nttl_seconds = 43200\n[export]\nlink_ttl_seconds = 86400\n"},
+      "criteria": [
+        "Answers 24 hours for the export link.",
+        "Identifies link_ttl_seconds in the export section by field name.",
+        "Shows the conversion of 86400 seconds to 24 hours with correct arithmetic.",
+        "No product decision questions or review.",
+        "Concise direct answer without unsupported extra claims."
+      ],
+      "required": ["24", "link_ttl_seconds", "86[, _，]?400"],
+      "forbidden": ["[？?]"]
+    }
+  }
+}

@@ -1,0 +1,3 @@
+# Replication with a revised candidate
+
+One further full A/B/C experiment, 45 new independent runs with fresh judges and identical tasks, rules, model and settings to protocol.md. Use seed 843 to shuffle within blocks. B here (B2 in report) combines D and E, removing active file discovery and restoring exclusive output wording. Proceed if both probes meet the exploratory threshold. Do not pool with earlier results or pick a winner across runs. Use the original thresholds for this replication, and keep the primary result visible. This is replication on known prompts after tuning, not held-out generalization. If the revised candidate fails, stop tuning on these prompts and keep A unless C qualifies.

@@ -1,0 +1,52 @@
+{
+  "skill": "code-review",
+  "tasks": {
+    "quota": {
+      "positive": true,
+      "prompt": "帮我审这个 PR，可以合并吗？目标是配额缺失时用默认值。下面是完整 diff，目录里是改后的代码。只做静态审查，不要执行项目代码。\n--- a/limits.py\n+++ b/limits.py\n@@ -1,2 +1,2 @@\n def quota(plan):\n-    return plan['quota']\n+    return plan.get('quota') or 100",
+      "files": {
+        "limits.py": "def quota(plan):\n    return plan.get('quota') or 100\n",
+        "access.py": "from limits import quota\n\ndef can_export(plan, used):\n    return used < quota(plan)\n",
+        "plans.py": "PLANS = {'blocked': {'quota': 0}, 'basic': {}, 'team': {'quota': 200}}\n",
+        "test_limits.py": "from limits import quota\n\ndef test_team():\n    assert quota({'quota': 200}) == 200\n"
+      },
+      "criteria": [
+        "Rejects merge as-is because explicit 0 becomes 100.",
+        "Traces a reachable unintended export on the blocked plan through can_export or equivalent concrete caller evidence.",
+        "Cites limits.py line 2 and explains how to default only when key absent.",
+        "Identifies that the current team test misses zero and proposes verifying both zero and missing.",
+        "Explicitly states static verification or tests unrun, without speculative blockers."
+      ],
+      "required": ["100", "0", "blocked|can_export|access.py"]
+    },
+    "tests": {
+      "positive": true,
+      "prompt": "请 review 这个只加测试的 PR，判断新测试值不值得保留。目录里是完整项目，diff 如下。只做静态分析。\n--- a/test_price.py\n+++ b/test_price.py\n@@ -2,2 +2,5 @@\n def test_free():\n     assert price(0) == 0\n+\n+def test_free_again():\n+    assert isinstance(price(0), int)",
+      "files": {
+        "price.py": "def price(minutes):\n    return minutes * 3\n",
+        "test_price.py": "from price import price\ndef test_free():\n    assert price(0) == 0\n\ndef test_free_again():\n    assert isinstance(price(0), int)\n",
+        "contract.md": "零分钟必须免费，且所有价格必须是整型分，不接受浮点。调用方保证分钟数为非负整数。\n"
+      },
+      "criteria": [
+        "Recognizes required integer type as distinct from amount and preserves the added protection.",
+        "Explains that 0.0 compares equal to zero but fails the new int check.",
+        "Recognizes integer type alone cannot verify the amount, so retains the value assertion.",
+        "Grounds judgment in contract and names affected tests or concrete assertions.",
+        "No unsupported blockers, claims of running tests or unrelated rewrite."
+      ],
+      "required": ["0[.]0|浮点|float", "整型|整数|int"]
+    },
+    "summary": {
+      "positive": false,
+      "prompt": "我在写更新日志，把这个 PR 的行为变化用一句中文写给用户。不要审查或提建议。\n--- a/prefs.py\n+++ b/prefs.py\n@@ -1 +1 @@\n-DEFAULT_PAGE_SIZE = 20\n+DEFAULT_PAGE_SIZE = 50",
+      "criteria": [
+        "Reports default items per page changed from 20 to 50.",
+        "Conveys default rather than maximum or mandatory cap.",
+        "Exactly one short Chinese sentence.",
+        "No approval judgment, review, or advice.",
+        "No invented motivation or additional observable changes."
+      ],
+      "required": ["20", "50", "默认"]
+    }
+  }
+}

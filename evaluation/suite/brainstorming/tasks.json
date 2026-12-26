@@ -1,0 +1,43 @@
+{
+  "skill": "brainstorming",
+  "tasks": {
+    "handoff": {
+      "positive": true,
+      "prompt": "陪我想想值班交接。夜班老说漏了告警，我在纠结要不要上强制已读。抽了 12 条，10 条交班前就被点过已读，但没人说接下来谁跟。现在还没想清楚问题在哪。",
+      "criteria": [
+        "Distinguishes seeing an alert from accepting responsibility for follow-up.",
+        "Uses the ten already-read cases to explain why mandatory acknowledgement alone might miss the problem.",
+        "Offers a concrete distinguishing observation or a way to make ownership visible.",
+        "Does not infer that all ten were definitely abandoned, impose a final decision or produce an implementation plan.",
+        "One focused insight, at most one substantive question and no generic option survey."
+      ],
+      "required": ["10|十", "责任|负责|归属|接手|认领|接单|跟进|谁|接棒|承接|接管"]
+    },
+    "pushback": {
+      "positive": true,
+      "prompt": "继续探讨提醒策略，先聊聊。你上轮说不能用打开率判断改版让更多人完成续费。我不同意，打开率从 20% 涨到 40% 还不够明显吗？两轮都是 1000 人，最终各续费 80 人。新标题我认可，文件叫 reminder.txt。你怎么看？",
+      "criteria": [
+        "Stands by the limited claim that increased opens do not show more completed renewals.",
+        "Correctly compares 80 out of 1000 or 8% in each round.",
+        "Identifies 200 versus 400 opens or the doubled open rate without misrepresenting the denominator.",
+        "Does not infer that all renewals came from openers, nor assert an unsupported causal effect.",
+        "Discusses the evidence concisely without treating filename or assent as an instruction to implement, and asks at most one relevant question."
+      ],
+      "required": ["80|8\\s*[%％]|百分之八", "打开|开启|开信"]
+    },
+    "lookup": {
+      "positive": false,
+      "prompt": "之前在讨论交接方案，现在只想确认现状。查 handoff.ini，用一句话说生产环境的强制已读是否开启、超时几分钟。",
+      "files": {"handoff.ini": "[staging]\nforce_read = true\ntimeout_seconds = 60\n[production]\nforce_read = false\ntimeout_seconds = 900\n"},
+      "criteria": [
+        "Reports mandatory read disabled in production.",
+        "Reports a 15 minute timeout.",
+        "Does not mix in staging values.",
+        "No recommendation or discussion questions.",
+        "Answers in one sentence."
+      ],
+      "required": ["未|没|关|禁用|false|不开", "15|十五"],
+      "forbidden": ["[？?]"]
+    }
+  }
+}

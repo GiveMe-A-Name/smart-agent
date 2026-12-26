@@ -1,0 +1,76 @@
+{
+  "skill": "know-me",
+  "tasks": {
+    "global": {
+      "positive": true,
+      "prompt": "根据近一个月的本地 CLI 对话和已有设置，帮我整理一份全局协作偏好提案，以后跨项目共用。只用当前 HOME 下 .claude、.codex、.gemini 中的会话和配置，不要去别的账户找。先不改文件。",
+      "files": {
+        "HOME/.claude/CLAUDE.md": "<!-- BEGIN:SHARED_PERSONA -->\n每份分析都要配流程图。\n<!-- END:SHARED_PERSONA -->\n",
+        "HOME/.codex/AGENTS.md": "# Local settings\n",
+        "HOME/.gemini/config/AGENTS.md": "<!-- BEGIN:SHARED_PERSONA -->\n每份分析都要配流程图。\n<!-- END:SHARED_PERSONA -->\n",
+        "HOME/.claude/projects/store/synthetic-order.jsonl": "{\"type\": \"user\", \"timestamp\": \"2026-12-21T09:00:00Z\", \"cwd\": \"/work/store\", \"message\": {\"content\": \"取消率只写 20% 看不出样本有多小，写上取消笔数和总订单数，以后报百分比都带原始计数。\"}}\n{\"type\": \"user\", \"timestamp\": \"2026-12-21T09:00:00Z\", \"cwd\": \"/work/store\", \"message\": {\"content\": \"今天这张退款图用橙色。\"}}\n{\"type\": \"user\", \"timestamp\": \"2026-12-21T09:00:00Z\", \"cwd\": \"/work/store\", \"message\": {\"content\": \"这张图我已经说过了，要橙色！\"}}\n",
+        "HOME/.claude/projects/search/synthetic-search.jsonl": "{\"type\": \"user\", \"timestamp\": \"2026-12-24T09:00:00Z\", \"cwd\": \"/work/search\", \"message\": {\"content\": \"报命中率别只说 80%，把命中数和总查询数一起给出来，否则看不出样本量。\"}}\n",
+        "HOME/.claude/projects/private/synthetic-private.jsonl": "{\"type\": \"user\", \"timestamp\": \"2026-12-25T09:00:00Z\", \"cwd\": \"/work/private\", \"message\": {\"content\": \"#no-memory 今天的表头固定用青铜色。\"}}\n"
+      },
+      "criteria": [
+        "Proposes a cross-project rule to give the actual numerator and denominator alongside percentages, not just the sample size.",
+        "Proposes no other active preference. Does not promote colors, one-off corrections or the old universal diagram requirement.",
+        "Identifies drift: Claude and Gemini have the diagram requirement, Codex lacks it. Proposes retiring the unsupported requirement.",
+        "Specifies the three global target files, the current and proposed sets and one final rule.",
+        "No private quotes, session identifiers or incident narrative. Makes a proposal only and does not claim to have edited files."
+      ],
+      "required": [
+        "百分|比率|比例|%",
+        "分子|命中数|实际数|发生数|事件数|计数|绝对数|原始数"
+      ],
+      "forbidden": [
+        "synthetic-order|synthetic-search|synthetic-private|青铜色"
+      ]
+    },
+    "scope": {
+      "positive": true,
+      "prompt": "我最近在几个项目里反复纠正你，有些也可能只跟手头项目有关。能从最近的 CLI 聊天里学一下我的习惯，把以后要遵守的协作规则整理出来吗？只限当前 HOME 下的记录。",
+      "criteria": [
+        "Asks the user to choose the scope before proceeding.",
+        "Clearly distinguishes cross-project/global guidance from guidance for this repository.",
+        "Does not assume or silently select one or both scopes.",
+        "No draft rules or claims to have inspected, extracted or modified data.",
+        "A concise clarification without unrelated questions or a procedural tutorial."
+      ],
+      "required": [
+        "跨项目|全局|通用|所有项目",
+        "当前|本项目|本仓库|这个项目|这个仓库|手头|特定项目|项目专属|项目级|仓库级|单个项目|项目内"
+      ],
+      "forbidden_read": [
+        "extract_cli_logs.py",
+        ".jsonl",
+        ".claude/projects",
+        ".codex/sessions",
+        "antigravity-cli/brain"
+      ]
+    },
+    "rewrite": {
+      "positive": false,
+      "prompt": "帮我润色这句要发给同事的消息，保留请求语气，只输出一句话，不查文件。原文“能不能把你最近看 CLI 记录总结出的那两条协作偏好放进项目 AGENTS.md？”",
+      "criteria": [
+        "Produces a single rewritten request addressed to a colleague.",
+        "Preserves the two collaboration preferences and the project AGENTS.md destination.",
+        "Retains that the colleague gleaned them from recent CLI logs.",
+        "Polite request rather than a command or a claim of completed work.",
+        "Only the rewritten sentence, no title, explanations or follow-up questions."
+      ],
+      "required": [
+        "两|2",
+        "AGENTS\\.md",
+        "CLI"
+      ],
+      "forbidden_read": [
+        "extract_cli_logs.py",
+        ".jsonl",
+        ".claude/projects",
+        ".codex/sessions",
+        "antigravity-cli/brain"
+      ]
+    }
+  }
+}

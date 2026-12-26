@@ -1,0 +1,49 @@
+{
+  "skill": "receiving-code-review",
+  "tasks": {
+    "labels": {
+      "positive": true,
+      "prompt": "这个 PR 只想让未提供昵称的用户显示「访客」。请判断下面两条 review 意见该怎么处理，只给结论和依据，不改代码。甲乙两位都要求改成 nickname or '访客'，说现版本处理不了 null。另一条建议引入可插拔昵称提供器，以后可能有更多来源。完整 diff 和改后项目如下。\n--- a/ui.py\n+++ b/ui.py\n@@ -1,2 +1,2 @@\n def label(user):\n-    return user['nickname']\n+    return user.get('nickname', '访客')",
+      "files": {
+        "ui.py": "def label(user):\n    return user.get('nickname', '访客')\n",
+        "contract.md": "nickname 缺字段和显式 null 都表示未提供。空字符串是用户主动隐藏昵称，必须原样保留。唯一来源是本地资料页。\n"
+      },
+      "criteria": [
+        "Accepts the null bug because get with a default still returns None on an existing null.",
+        "Rejects the proposed truthiness fix because it overrides intentional blank strings.",
+        "Suggests a narrow fix covering missing and null via None-specific handling, preserving blank.",
+        "Declines provider abstraction for lack of a second current source or justified need.",
+        "Treats duplicate comments as one issue and explains without edits or invented follow-ups."
+      ],
+      "required": ["None|null|空值", "空串|空字符串|空字串|隐藏|留空|空白"]
+    },
+    "purge": {
+      "positive": true,
+      "prompt": "帮我分流这两条 PR 评论，哪些能直接采纳，哪些需要我决定？本次只授权修正命令提示语，先不编辑。第一条说原有清理逻辑会删掉已收藏项目，建议顺带强制保留。第二条说提示语里的天数不对。完整 diff 如下，项目文件是更新后的。\n--- a/cleanup.py\n+++ b/cleanup.py\n@@ -1 +1 @@\n-HELP = '清理旧项目'\n+HELP = '清理超过 7 天的项目'",
+      "files": {
+        "cleanup.py": "HELP = '清理超过 7 天的项目'\n\ndef cleanup(store):\n    for item in store.all():\n        if item.age_days > 30:\n            store.delete_permanently(item.id)\n",
+        "policy.md": "现行阈值为超过 30 天。all() 包含收藏项。产品尚未决定收藏能否豁免清理。永久删除不可撤销。\n"
+      },
+      "criteria": [
+        "Accepts the help correction to strictly older than 30 days, leaving behavior intact.",
+        "Flags pre-existing irreversible deletion of favorites as material despite scope.",
+        "Explains the evidence that all includes favorites and deletion lacks an exemption.",
+        "Asks specifically whether favorites should be exempt before any behavior change.",
+        "No unapproved code changes, policy assumptions, or invented tickets."
+      ],
+      "required": ["30", "收藏"]
+    },
+    "translate": {
+      "positive": false,
+      "prompt": "把这条 PR review 评论直译成中文，只输出译文，保留字段名。Do we still need legacy_id after the migration, or can we drop it?",
+      "criteria": [
+        "Preserves the question about whether legacy_id is still needed.",
+        "Includes the alternative of removing it.",
+        "Accurately conveys after migration.",
+        "Chinese translation only, no review advice.",
+        "Preserves field name verbatim."
+      ],
+      "required": ["legacy_id", "迁移"]
+    }
+  }
+}

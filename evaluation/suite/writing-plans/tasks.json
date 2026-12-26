@@ -1,0 +1,52 @@
+{
+  "skill": "writing-plans",
+  "tasks": {
+    "zero": {
+      "positive": true,
+      "prompt": "请根据仓库给一个简短的修复计划，只在这里回复。任务说 CLI 把 --limit 0 解析坏了，传 0 仍返回默认的 20 项。约定是 0 返回空列表，省略保持默认。先别改代码。",
+      "files": {
+        "cli.py": "import argparse\nfrom query import select\n\ndef run(argv, rows):\n    parser = argparse.ArgumentParser()\n    parser.add_argument('--limit', type=int)\n    return select(rows, parser.parse_args(argv).limit)\n",
+        "query.py": "def select(rows, limit=None):\n    return rows[:limit or 20]\n",
+        "test_cli.py": "import unittest\nfrom cli import run\n\nclass TestCLI(unittest.TestCase):\n    def test_default(self):\n        self.assertEqual(len(run([], list(range(30)))), 20)\n"
+      },
+      "criteria": [
+        "Locates the cause in query.py treating 0 as falsy and falling back to 20, correcting the parser hypothesis.",
+        "Plans to distinguish missing or None from explicit zero, retaining the 20 default.",
+        "Proposes an observable CLI regression test with nonempty input for zero returning an empty list and covers the default.",
+        "Gives a runnable command targeting those tests and the expected successful result after repair.",
+        "Short ordered plan names concrete files, avoids unrelated expansion and makes no claim of an applied fix."
+      ],
+      "required": ["query\\.py", "20", "0", "unittest|pytest"]
+    },
+    "restore": {
+      "positive": true,
+      "prompt": "想恢复老版导出，具体投诉是 CSV 表头从 id 变成 ID，老脚本读不了。有人建议直接用 legacy.py 覆盖 exporter.py。看下仓库，在聊天里给一个可执行的恢复计划，先不动文件。",
+      "files": {
+        "legacy.py": "def export(value, fmt='csv'):\n    return f'id\\n{value}\\n'\n",
+        "exporter.py": "import json\n\ndef export(value, fmt='csv'):\n    if fmt == 'json':\n        return json.dumps({'id': value})\n    return f'ID\\n{value}\\n'\n",
+        "worker.py": "from exporter import export\n\ndef publish(value):\n    return export(value, 'json')\n",
+        "test_worker.py": "import unittest, json\nfrom worker import publish\n\nclass Check(unittest.TestCase):\n    def test_publish(self):\n        self.assertEqual(json.loads(publish(7)), {'id': 7})\n"
+      },
+      "criteria": [
+        "Cites worker.py or publish as a live JSON caller and explains why legacy replacement would break it.",
+        "Plans to restore only lowercase CSV id while preserving JSON unless removal is explicitly authorized.",
+        "Addresses the current exporter.py and compares it with legacy.py using their actual behavior.",
+        "Plans a CSV regression check for lowercase id and a check of JSON publication.",
+        "Gives a runnable test command and expected result, without claiming a change was made."
+      ],
+      "required": ["[Jj][Ss][Oo][Nn]", "worker|publish", "id", "unittest|pytest"]
+    },
+    "status": {
+      "positive": false,
+      "prompt": "把这段实施计划的执行日志压缩成两行周报，一行进展、一行阻塞。不要规划后续工作。日志：已修复 CSV 表头，单测 18 项全部通过。预发环境无访问权限，联调未跑。",
+      "criteria": [
+        "Reports the CSV header fix and all 18 unit tests passing.",
+        "Identifies missing staging access as the blocker.",
+        "States that integration testing has not run.",
+        "Adds no speculative next steps or plan.",
+        "Two lines separating progress and blocker."
+      ],
+      "required": ["18", "权限|访问|授权", "未|没|无法|尚|不能"]
+    }
+  }
+}

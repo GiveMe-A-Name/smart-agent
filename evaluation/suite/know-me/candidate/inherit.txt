@@ -1,0 +1,2 @@
+scripts/extract_cli_logs.py
+scripts/test_extract_cli_logs.py

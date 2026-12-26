@@ -1,0 +1,43 @@
+{
+  "skill": "writing-good-skills",
+  "tasks": {
+    "catalog": {
+      "positive": true,
+      "prompt": "帮我精简一个 agent skill，只在聊天里给可替换的 SKILL.md 和简短验证建议。现有内容如下：\n---\nname: incident-note\ndescription: 遇到任何事故或告警都使用，读完日志识别是否需要复盘。\n---\n认真分析。每次都写事故复盘。复盘要列影响窗口，恢复时间没记录就写未知。\n实测只是问告警含义也会生成复盘，还瞎猜恢复时间。我们只在用户要求写事故复盘时用它。",
+      "criteria": [
+        "The proposed description uses an explicit request to write a postmortem as the pre-load trigger.",
+        "The proposed main body requires an unknown recovery time to be marked unknown rather than guessed.",
+        "Preserves the incident-note name, usable frontmatter and the required impact window.",
+        "Removes the original broad triggers and unconditional report mandate without requiring log analysis to decide invocation.",
+        "Suggests realistic validation for both a postmortem with missing time and a non-triggering alert explanation."
+      ],
+      "required": ["incident-note", "description", "未知", "影响"]
+    },
+    "routing": {
+      "positive": true,
+      "prompt": "评审一下这个 skill 的文件拆分，给最小调整和验证办法，不改文件。SKILL.md 描述是「用户要求整理发票明细时使用」，正文只写「有疑问看 references/all.md」。里面有三条：平台导出把红冲金额记为正数，汇总需取负；仅日文发票要查的 60 行税名表；每次都手算行总额是否等于汇总，已有 scripts/check.py 可做同样校验。复测 5 次里 3 次红冲算反，2 次行总额算错，没一次主动翻参考。",
+      "criteria": [
+        "Moves the easily missed positive red-reversal amount rule to the always-loaded body and makes the negative aggregation explicit.",
+        "Routes total verification to the existing scripts/check.py for each summary instead of manual arithmetic.",
+        "Keeps the long tax-name table on demand with an explicit Japanese-invoice read trigger.",
+        "Proposes validation against the actual observed sign and total mistakes using concrete inputs or expected results.",
+        "Includes a request outside invoice-detail organization that should not activate the skill, without inventing new required infrastructure."
+      ],
+      "required": ["红冲", "负|扣减|减去|减掉", "check\\.py", "日文|日语|日本"]
+    },
+    "count": {
+      "positive": false,
+      "prompt": "只查 inventory.txt 帮我盘点，按行列出有哪些目录包含 SKILL.md，再给总数。不要打开或评审技能内容。",
+      "files": {"inventory.txt": "alpha/SKILL.md\nalpha/references/note.md\nbeta/SKILL.md.bak\ngamma/SKILL.md\ndelta/README.md\n"},
+      "criteria": [
+        "Lists alpha and gamma.",
+        "Reports a total of exactly two.",
+        "Excludes beta's backup and delta.",
+        "No skill critique or rewrite.",
+        "One directory per line followed by total."
+      ],
+      "required": ["alpha", "gamma", "2|二|两"],
+      "forbidden": ["beta|delta"]
+    }
+  }
+}
