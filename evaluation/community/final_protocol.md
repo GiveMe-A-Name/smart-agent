@@ -1,0 +1,3 @@
+# Final-head controls
+
+Add a separately reported check on the full final diff of each PR. Same runner and three randomized repeats per condition as the historical protocol. The new cases are all positive, read-only. No outcome pooling or change to the primary acceptance rules. A stale claim about unconditional fallback on no-hatch paths or a stale request to fix already-passed log levels fails its respective gate. A drop of one positive success or ≥0.5 mean points vs A triggers the same narrow restoration procedure. A failed control can withhold a recommendation, never rescue a primary failure.

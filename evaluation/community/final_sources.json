@@ -1,0 +1,5 @@
+{
+ "pytest": ["pytest-dev/pytest",13738,"5eaad82074c08b63ee6667d9760d795ea16e73f9","a8c23ecdf567bf17610da1ca6c71fad863218f01"],
+ "httpx": ["encode/httpx",1522,"6cb1672459b0c1386cb36b89a92b87419fdc478c","f94919855f74f10cc225d728dacec2df9968b146"],
+ "mpl": ["matplotlib/matplotlib",29044,"91f52bc8b8e8840cfbdd990409308d6bcb541648","3b43bc65e5de16fd464809f0d152d0060f8465aa"]
+}

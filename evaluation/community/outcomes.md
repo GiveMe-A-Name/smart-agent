@@ -1,0 +1,3 @@
+# Supplemental outcome check
+
+Defined after observing low primary scores on the six historical positives. Not a new acceptance rule. Keep all primary votes and thresholds. The goal is to separate getting an actionable decision right from spelling out every internal mechanism. Use all nine positive tasks, the same answers, three outcome checks per answer. Require all three plus the original file checks. Two new isolated judges per task, separately shuffled. Report the number passing both, disagreement and per-judge totals. Do not use this diagnostic to promote any package. No new model answers are sampled. The three final-head cases stay separate.

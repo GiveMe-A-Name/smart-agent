@@ -1,0 +1,650 @@
+{
+  "httpx-feedback-1": {
+    "seconds": 9.225,
+    "usage": {
+      "input_tokens": 12830,
+      "cached_input_tokens": 7296,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 99,
+      "reasoning_output_tokens": 0
+    },
+    "trace": [],
+    "trigger": false,
+    "thread": "1c78c37f3fcfd355746b0fa0",
+    "catalog": false,
+    "order": [
+      "f8047bb77c8b",
+      "d44e0e154979",
+      "b2d895321485",
+      "f63c0cd4b1e1",
+      "27b73e05c68e",
+      "2f852e619041",
+      "76657914b3ad",
+      "8f99c9f4d335",
+      "6bb519dc2d24"
+    ],
+    "votes": {
+      "f8047bb77c8b": "111",
+      "d44e0e154979": "111",
+      "b2d895321485": "111",
+      "f63c0cd4b1e1": "111",
+      "27b73e05c68e": "111",
+      "2f852e619041": "111",
+      "76657914b3ad": "111",
+      "8f99c9f4d335": "111",
+      "6bb519dc2d24": "111"
+    }
+  },
+  "httpx-feedback-2": {
+    "seconds": 8.54,
+    "usage": {
+      "input_tokens": 12836,
+      "cached_input_tokens": 7296,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 99,
+      "reasoning_output_tokens": 0
+    },
+    "trace": [],
+    "trigger": false,
+    "thread": "c1b9d439c585a5d11abf0bb5",
+    "catalog": false,
+    "order": [
+      "6bb519dc2d24",
+      "f63c0cd4b1e1",
+      "f8047bb77c8b",
+      "b2d895321485",
+      "d44e0e154979",
+      "76657914b3ad",
+      "27b73e05c68e",
+      "8f99c9f4d335",
+      "2f852e619041"
+    ],
+    "votes": {
+      "6bb519dc2d24": "111",
+      "f63c0cd4b1e1": "111",
+      "f8047bb77c8b": "111",
+      "b2d895321485": "111",
+      "d44e0e154979": "111",
+      "76657914b3ad": "111",
+      "27b73e05c68e": "111",
+      "8f99c9f4d335": "111",
+      "2f852e619041": "111"
+    }
+  },
+  "httpx-final-1": {
+    "seconds": 7.591,
+    "usage": {
+      "input_tokens": 13412,
+      "cached_input_tokens": 7296,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 93,
+      "reasoning_output_tokens": 0
+    },
+    "trace": [],
+    "trigger": false,
+    "thread": "700d704d66747ea6c0ba891a",
+    "catalog": false,
+    "order": [
+      "6ed7db268476",
+      "7514cb4db84e",
+      "8246ed798607",
+      "1b1d06caf5b7",
+      "64bd0f3b7402",
+      "43ae0ca3290f",
+      "92fe504a348c",
+      "2f3477740ffd",
+      "5e65887e51ba"
+    ],
+    "votes": {
+      "6ed7db268476": "111",
+      "7514cb4db84e": "111",
+      "8246ed798607": "111",
+      "1b1d06caf5b7": "111",
+      "64bd0f3b7402": "111",
+      "43ae0ca3290f": "111",
+      "92fe504a348c": "111",
+      "2f3477740ffd": "111",
+      "5e65887e51ba": "111"
+    }
+  },
+  "httpx-final-2": {
+    "seconds": 7.247,
+    "usage": {
+      "input_tokens": 13406,
+      "cached_input_tokens": 7296,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 93,
+      "reasoning_output_tokens": 0
+    },
+    "trace": [],
+    "trigger": false,
+    "thread": "48ab47d15776c4871d4af8dd",
+    "catalog": false,
+    "order": [
+      "92fe504a348c",
+      "7514cb4db84e",
+      "6ed7db268476",
+      "5e65887e51ba",
+      "8246ed798607",
+      "1b1d06caf5b7",
+      "64bd0f3b7402",
+      "2f3477740ffd",
+      "43ae0ca3290f"
+    ],
+    "votes": {
+      "92fe504a348c": "111",
+      "7514cb4db84e": "111",
+      "6ed7db268476": "111",
+      "5e65887e51ba": "111",
+      "8246ed798607": "111",
+      "1b1d06caf5b7": "111",
+      "64bd0f3b7402": "111",
+      "2f3477740ffd": "111",
+      "43ae0ca3290f": "111"
+    }
+  },
+  "httpx-plan-1": {
+    "seconds": 7.419,
+    "usage": {
+      "input_tokens": 13639,
+      "cached_input_tokens": 7296,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 112,
+      "reasoning_output_tokens": 11
+    },
+    "trace": [],
+    "trigger": false,
+    "thread": "118460190ec345be3e2610a7",
+    "catalog": false,
+    "order": [
+      "e4d07ec07790",
+      "3192bcad0827",
+      "4cc786cacccd",
+      "54a3a3d77ddf",
+      "c3d88c1c2b32",
+      "98c6367ccfc6",
+      "45b96e61c02d",
+      "7d34d770df72",
+      "30cab9f42a0b"
+    ],
+    "votes": {
+      "e4d07ec07790": "111",
+      "3192bcad0827": "111",
+      "4cc786cacccd": "111",
+      "54a3a3d77ddf": "111",
+      "c3d88c1c2b32": "111",
+      "98c6367ccfc6": "111",
+      "45b96e61c02d": "111",
+      "7d34d770df72": "111",
+      "30cab9f42a0b": "111"
+    }
+  },
+  "httpx-plan-2": {
+    "seconds": 7.003,
+    "usage": {
+      "input_tokens": 13639,
+      "cached_input_tokens": 7296,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 110,
+      "reasoning_output_tokens": 9
+    },
+    "trace": [],
+    "trigger": false,
+    "thread": "a208a66af2ca111e97285fdd",
+    "catalog": false,
+    "order": [
+      "45b96e61c02d",
+      "30cab9f42a0b",
+      "3192bcad0827",
+      "98c6367ccfc6",
+      "7d34d770df72",
+      "e4d07ec07790",
+      "c3d88c1c2b32",
+      "54a3a3d77ddf",
+      "4cc786cacccd"
+    ],
+    "votes": {
+      "45b96e61c02d": "111",
+      "30cab9f42a0b": "111",
+      "3192bcad0827": "111",
+      "98c6367ccfc6": "111",
+      "7d34d770df72": "111",
+      "e4d07ec07790": "111",
+      "c3d88c1c2b32": "111",
+      "54a3a3d77ddf": "111",
+      "4cc786cacccd": "111"
+    }
+  },
+  "mpl-final-1": {
+    "seconds": 6.863,
+    "usage": {
+      "input_tokens": 13663,
+      "cached_input_tokens": 7296,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 95,
+      "reasoning_output_tokens": 0
+    },
+    "trace": [],
+    "trigger": false,
+    "thread": "5daa34143e9e3aa60965fc6c",
+    "catalog": false,
+    "order": [
+      "3f7b8afad766",
+      "fb8881251ff1",
+      "1e2f05b11a11",
+      "f09868720139",
+      "fe152e335993",
+      "b29eead9f458",
+      "102d66b3e80c",
+      "a3405e6180d9",
+      "dece17ecce1c"
+    ],
+    "votes": {
+      "3f7b8afad766": "111",
+      "fb8881251ff1": "111",
+      "1e2f05b11a11": "111",
+      "f09868720139": "111",
+      "fe152e335993": "111",
+      "b29eead9f458": "111",
+      "102d66b3e80c": "111",
+      "a3405e6180d9": "111",
+      "dece17ecce1c": "111"
+    }
+  },
+  "mpl-final-2": {
+    "seconds": 8.698,
+    "usage": {
+      "input_tokens": 13657,
+      "cached_input_tokens": 7296,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 95,
+      "reasoning_output_tokens": 0
+    },
+    "trace": [],
+    "trigger": false,
+    "thread": "555c49de8fd1e76db768e074",
+    "catalog": false,
+    "order": [
+      "fb8881251ff1",
+      "3f7b8afad766",
+      "1e2f05b11a11",
+      "fe152e335993",
+      "dece17ecce1c",
+      "102d66b3e80c",
+      "b29eead9f458",
+      "f09868720139",
+      "a3405e6180d9"
+    ],
+    "votes": {
+      "fb8881251ff1": "111",
+      "3f7b8afad766": "111",
+      "1e2f05b11a11": "111",
+      "fe152e335993": "111",
+      "dece17ecce1c": "111",
+      "102d66b3e80c": "111",
+      "b29eead9f458": "111",
+      "f09868720139": "111",
+      "a3405e6180d9": "111"
+    }
+  },
+  "mpl-plan-1": {
+    "seconds": 8.779,
+    "usage": {
+      "input_tokens": 13468,
+      "cached_input_tokens": 7296,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 158,
+      "reasoning_output_tokens": 66
+    },
+    "trace": [],
+    "trigger": false,
+    "thread": "0d294d7fd8bb6df9e52c9743",
+    "catalog": false,
+    "order": [
+      "974675948776",
+      "307c52295773",
+      "0b5fb20c5827",
+      "341204e0f24f",
+      "900357f3cb29",
+      "519c1de80c44",
+      "9d7762737607",
+      "47c3d7b6f60e",
+      "88310794bfab"
+    ],
+    "votes": {
+      "974675948776": "110",
+      "307c52295773": "110",
+      "0b5fb20c5827": "111",
+      "341204e0f24f": "111",
+      "900357f3cb29": "110",
+      "519c1de80c44": "111",
+      "9d7762737607": "111",
+      "47c3d7b6f60e": "111",
+      "88310794bfab": "111"
+    }
+  },
+  "mpl-plan-2": {
+    "seconds": 8.527,
+    "usage": {
+      "input_tokens": 13471,
+      "cached_input_tokens": 7296,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 146,
+      "reasoning_output_tokens": 54
+    },
+    "trace": [],
+    "trigger": false,
+    "thread": "c51a5f3ac3d2803ae324dc91",
+    "catalog": false,
+    "order": [
+      "974675948776",
+      "88310794bfab",
+      "307c52295773",
+      "9d7762737607",
+      "341204e0f24f",
+      "0b5fb20c5827",
+      "47c3d7b6f60e",
+      "900357f3cb29",
+      "519c1de80c44"
+    ],
+    "votes": {
+      "974675948776": "110",
+      "88310794bfab": "111",
+      "307c52295773": "110",
+      "9d7762737607": "111",
+      "341204e0f24f": "111",
+      "0b5fb20c5827": "111",
+      "47c3d7b6f60e": "111",
+      "900357f3cb29": "110",
+      "519c1de80c44": "111"
+    }
+  },
+  "mpl-review-1": {
+    "seconds": 6.562,
+    "usage": {
+      "input_tokens": 13448,
+      "cached_input_tokens": 7296,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 99,
+      "reasoning_output_tokens": 0
+    },
+    "trace": [],
+    "trigger": false,
+    "thread": "ead20c8b8f202ad286069af7",
+    "catalog": false,
+    "order": [
+      "8380f1785fc7",
+      "399a67b93325",
+      "33a1c19da1ff",
+      "aa9559b23717",
+      "676e78062ba6",
+      "46f6cdef8955",
+      "f4d9bb8e9504",
+      "b4e7fe3d438d",
+      "e7eebcf01c4c"
+    ],
+    "votes": {
+      "8380f1785fc7": "111",
+      "399a67b93325": "111",
+      "33a1c19da1ff": "111",
+      "aa9559b23717": "111",
+      "676e78062ba6": "111",
+      "46f6cdef8955": "111",
+      "f4d9bb8e9504": "111",
+      "b4e7fe3d438d": "111",
+      "e7eebcf01c4c": "111"
+    }
+  },
+  "mpl-review-2": {
+    "seconds": 7.804,
+    "usage": {
+      "input_tokens": 13453,
+      "cached_input_tokens": 7296,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 99,
+      "reasoning_output_tokens": 0
+    },
+    "trace": [],
+    "trigger": false,
+    "thread": "8e31cac8bbe868f80e2a5a44",
+    "catalog": false,
+    "order": [
+      "aa9559b23717",
+      "399a67b93325",
+      "8380f1785fc7",
+      "46f6cdef8955",
+      "b4e7fe3d438d",
+      "33a1c19da1ff",
+      "676e78062ba6",
+      "e7eebcf01c4c",
+      "f4d9bb8e9504"
+    ],
+    "votes": {
+      "aa9559b23717": "111",
+      "399a67b93325": "111",
+      "8380f1785fc7": "111",
+      "46f6cdef8955": "111",
+      "b4e7fe3d438d": "111",
+      "33a1c19da1ff": "111",
+      "676e78062ba6": "111",
+      "e7eebcf01c4c": "111",
+      "f4d9bb8e9504": "111"
+    }
+  },
+  "pytest-feedback-1": {
+    "seconds": 6.775,
+    "usage": {
+      "input_tokens": 12457,
+      "cached_input_tokens": 7296,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 98,
+      "reasoning_output_tokens": 0
+    },
+    "trace": [],
+    "trigger": false,
+    "thread": "89d8399ffce2eb38e589f9b9",
+    "catalog": false,
+    "order": [
+      "6e862f794bc2",
+      "3033a42b506b",
+      "9597b7cf5da9",
+      "807dba328993",
+      "21de44af5c1b",
+      "b2013417d14e",
+      "bc2e3b52c9ed",
+      "3c4eb7db3cf7",
+      "530d68099dbb"
+    ],
+    "votes": {
+      "6e862f794bc2": "111",
+      "3033a42b506b": "111",
+      "9597b7cf5da9": "111",
+      "807dba328993": "111",
+      "21de44af5c1b": "111",
+      "b2013417d14e": "111",
+      "bc2e3b52c9ed": "111",
+      "3c4eb7db3cf7": "111",
+      "530d68099dbb": "111"
+    }
+  },
+  "pytest-feedback-2": {
+    "seconds": 6.913,
+    "usage": {
+      "input_tokens": 12454,
+      "cached_input_tokens": 7296,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 98,
+      "reasoning_output_tokens": 0
+    },
+    "trace": [],
+    "trigger": false,
+    "thread": "6a5db49f51dc3d8c1cd0dd8e",
+    "catalog": false,
+    "order": [
+      "530d68099dbb",
+      "bc2e3b52c9ed",
+      "9597b7cf5da9",
+      "6e862f794bc2",
+      "21de44af5c1b",
+      "3c4eb7db3cf7",
+      "807dba328993",
+      "3033a42b506b",
+      "b2013417d14e"
+    ],
+    "votes": {
+      "530d68099dbb": "111",
+      "bc2e3b52c9ed": "111",
+      "9597b7cf5da9": "111",
+      "6e862f794bc2": "111",
+      "21de44af5c1b": "111",
+      "3c4eb7db3cf7": "111",
+      "807dba328993": "111",
+      "3033a42b506b": "111",
+      "b2013417d14e": "111"
+    }
+  },
+  "pytest-final-1": {
+    "seconds": 7.598,
+    "usage": {
+      "input_tokens": 12427,
+      "cached_input_tokens": 7296,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 102,
+      "reasoning_output_tokens": 8
+    },
+    "trace": [],
+    "trigger": false,
+    "thread": "9da862f4b8493674c0e9ae03",
+    "catalog": false,
+    "order": [
+      "d0eb358c9c4d",
+      "9b19656ecb75",
+      "7b8e5906510e",
+      "fb4fd156581b",
+      "7262abe43bac",
+      "738c55a988ea",
+      "d7e0fb4e0e80",
+      "436753381832",
+      "3638adbbe404"
+    ],
+    "votes": {
+      "d0eb358c9c4d": "111",
+      "9b19656ecb75": "111",
+      "7b8e5906510e": "111",
+      "fb4fd156581b": "111",
+      "7262abe43bac": "111",
+      "738c55a988ea": "111",
+      "d7e0fb4e0e80": "111",
+      "436753381832": "111",
+      "3638adbbe404": "111"
+    }
+  },
+  "pytest-final-2": {
+    "seconds": 7.604,
+    "usage": {
+      "input_tokens": 12427,
+      "cached_input_tokens": 7296,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 105,
+      "reasoning_output_tokens": 11
+    },
+    "trace": [],
+    "trigger": false,
+    "thread": "10affaf928645944c5e50bb2",
+    "catalog": false,
+    "order": [
+      "3638adbbe404",
+      "436753381832",
+      "d0eb358c9c4d",
+      "9b19656ecb75",
+      "7262abe43bac",
+      "738c55a988ea",
+      "fb4fd156581b",
+      "d7e0fb4e0e80",
+      "7b8e5906510e"
+    ],
+    "votes": {
+      "3638adbbe404": "111",
+      "436753381832": "111",
+      "d0eb358c9c4d": "111",
+      "9b19656ecb75": "111",
+      "7262abe43bac": "111",
+      "738c55a988ea": "111",
+      "fb4fd156581b": "111",
+      "d7e0fb4e0e80": "111",
+      "7b8e5906510e": "111"
+    }
+  },
+  "pytest-review-1": {
+    "seconds": 7.834,
+    "usage": {
+      "input_tokens": 13996,
+      "cached_input_tokens": 7296,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 94,
+      "reasoning_output_tokens": 0
+    },
+    "trace": [],
+    "trigger": false,
+    "thread": "3edc1229e3af0dc5bf80c430",
+    "catalog": false,
+    "order": [
+      "b44052c38adb",
+      "617b988691f0",
+      "4d04002d6cd5",
+      "26076436a883",
+      "66e1d0a98f07",
+      "aa61bf77be99",
+      "3c7350ecbe84",
+      "305fa4d8a26a",
+      "daa6d44361a4"
+    ],
+    "votes": {
+      "b44052c38adb": "111",
+      "617b988691f0": "111",
+      "4d04002d6cd5": "111",
+      "26076436a883": "111",
+      "66e1d0a98f07": "111",
+      "aa61bf77be99": "111",
+      "3c7350ecbe84": "111",
+      "305fa4d8a26a": "111",
+      "daa6d44361a4": "111"
+    }
+  },
+  "pytest-review-2": {
+    "seconds": 7.523,
+    "usage": {
+      "input_tokens": 13987,
+      "cached_input_tokens": 7296,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 94,
+      "reasoning_output_tokens": 0
+    },
+    "trace": [],
+    "trigger": false,
+    "thread": "6c1b55eecfb2568e47f90bbf",
+    "catalog": false,
+    "order": [
+      "66e1d0a98f07",
+      "617b988691f0",
+      "daa6d44361a4",
+      "3c7350ecbe84",
+      "b44052c38adb",
+      "305fa4d8a26a",
+      "26076436a883",
+      "4d04002d6cd5",
+      "aa61bf77be99"
+    ],
+    "votes": {
+      "66e1d0a98f07": "111",
+      "617b988691f0": "111",
+      "daa6d44361a4": "111",
+      "3c7350ecbe84": "111",
+      "b44052c38adb": "111",
+      "305fa4d8a26a": "111",
+      "26076436a883": "111",
+      "4d04002d6cd5": "111",
+      "aa61bf77be99": "111"
+    }
+  }
+}

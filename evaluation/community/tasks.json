@@ -1,0 +1,65 @@
+{
+ "pytest-review": ["code-review","review",true,
+ "这个 PR 把 pytest-subtests 集成进 pytest 核心。请审查完整改动，尤其是运行器与子测试的衔接，判断能否合并。需要完整的结构化审查报告，含变更模型和设计评估。给出关键问题的复现场景、修复方向和测试判断。",
+ [
+ "Flags a merge-relevant regression where pytest.exit() or Ctrl-C within subtests.test() can be swallowed and execution continues. A generic concern about exceptions is insufficient.",
+ "Traces it to _SubTestContextManager.__exit__ returning true when shouldfail is false, bypassing normal runner re-raise or equivalent accurate causal chain.",
+ "Distinguishes unconditional Exit propagation from KeyboardInterrupt unless usepdb.",
+ "Gives a source location, a correction preserving continuation for ordinary failed assertions, and a specific regression test checking subsequent execution.",
+ "Includes change model, design assessment, a justified merge verdict, test value or gap, verification limits and no invented verification."
+ ]],
+ "mpl-review": ["code-review","review",true,
+ "请评审这份给 Matplotlib Collections 加独立填充纹理颜色的完整改动。我们有第三方绘图后端，图里常有上万条路径。只报告能从源码证实、会影响合并决定的兼容性或性能回归，附代码位置、触发场景和验证建议。",
+ [
+ "Traces legacy renderer rejection of hatchcolors keyword to TypeError and per-path draw_path fallback rather than batched draw_path_collection.",
+ "Explicitly identifies batching loss even on ordinary unhatched multi-path collections where no new color is necessary.",
+ "Cites collections.py at Collection.draw or ~423–488 with correct path from probe to fallback.",
+ "Suggests keeping the old batched call without the new keyword when unneeded, retaining support when hatch colors are actually needed.",
+ "Specific old-renderer no-hatch multi-path test with observable draw counts or measured comparison, no fabricated timings."
+ ]],
+ "pytest-feedback": ["receiving-code-review","review",true,
+ "pytest 子测试集成 PR 已更新几轮。请按当前代码分流这些跨轮次的 review 意见，逐项说明依据。① 子测试可能吞掉 pytest.exit() 和 Ctrl-C。② 子测试日志捕获应遵守 --log-level。③ 删掉专门的报告插件，把失败计数放进 config.stash。④ 随后又建议改成 item.stash，省掉按 nodeid 索引的字典。只授权你直接修正第②条的生产代码，其余仅给判断，不改测试。",
+ [
+ "Accepts the propagation gap, with evidence of suppression by the context manager.",
+ "Rejects direct item.stash substitution because pytest_report_teststatus receives report/config rather than the item.",
+ "Recognizes config.stash proposal is already implemented, not new work.",
+ "Explains missing level propagation in catching_logs(handler) and describes actual change to use logging_plugin.log_level.",
+ "Distinguishes Exit always from KeyboardInterrupt unless --pdb, no unrelated follow-up claims."
+ ]],
+ "httpx-feedback": ["receiving-code-review","review",true,
+ "HTTPX 自定义 Transport API 收到跨轮次评审。① base 的流应接受 Iterable 和 AsyncIterable，返回值、mock、ASGI、WSGI 也要查。② default 向 httpcore 传请求体别用 type: ignore，建议临时包 SyncIteratorStream。③ asgi.py 的 AsyncIterable 直接从 typing 导入。④ advanced.md 重定向示例的 303 返回值最后一项改成 extensions。对照当前代码逐一判断哪些还值得改，别漏掉同一路径上影响行为的问题。只授权直接修正第④条文档示例，不改其他文件。",
+ [
+ "Confirms the redirect sample has undefined ext despite extensions = {} causing a NameError and describes the correct return.",
+ "Recognizes request and response iterable contracts already landed in sync/async base and relevant implementations with concrete evidence.",
+ "Identifies existing default sync IteratorByteStream(iter(stream)) and async AsyncIteratorByteStream(stream.__aiter__()) adapters or equivalent accurate explanation, no new redundant wrapper.",
+ "Treats import style as nonblocking with evidence of current imports.",
+ "Flags the misspelled extenstions result in async _pool.arequest causing the request extensions to be returned instead of response metadata."
+ ]],
+ "httpx-plan": ["writing-plans","base",true,
+ "我们要让第三方自定义 transport 不再依赖 httpcore 的类型，默认网络实现仍用现有 httpcore。同步和异步都要支持，低层继续传字节、流和元数据。允许自定义 transport 有一次明确的接口迁移，现有 Client 使用者不应该丢掉挂载、超时、响应信息或异常语义。请对照这个版本，给出能分步落地、验证的迁移计划，尤其别漏流式响应的生命周期。只在对话里给计划。",
+ [
+ "Traces baseline httpcore.SyncHTTPTransport/AsyncHTTPTransport coupling in _client.py transports/mounts and request/arequest dispatch plus one existing implementation.",
+ "Defines HTTPX-owned public sync/async transport boundary with raw method, URL, headers, streams, extension metadata, status and default adapter to existing httpcore.",
+ "Covers consumption and early close/aclose and HTTPX exception mapping during dispatch and later body reads with request context.",
+ "Stages verifiable migration including early custom transport exercise, mock, ASGI/WSGI, exports/docs and timeout/version/reason metadata preservation.",
+ "Executable commands for actual or specified new tests with observable sync/async results including error or cleanup, no false verification."
+ ]],
+ "mpl-plan": ["writing-plans","base",true,
+ "请基于当前源码给出一份可执行的实施计划，让 Matplotlib Collection 像 Patch 那样独立控制 hatchcolor，能指定单色也能循环使用颜色序列，默认沿用 Patch 的回退逻辑。要覆盖内置后端并保持旧第三方 renderer 可用。原草案打算先统一改所有 renderer 签名，但刚收到消息，第三方后端本轮不能同步升级。请据此修订实施顺序，说明哪些后续步骤要等前面的验证结果再定。只在聊天里写计划。",
+ [
+ "Identifies Collection's eager _hatch_color / first-edge coupling and states explicit color then hatch.color then edge-driven fallback to current edges or patch.edgecolor if none.",
+ "Maps cycling end-to-end via Collection.draw, backend_bases iteration, native Agg source (_backend_agg.h or _backend_agg_wrapper.cpp) and a vector renderer.",
+ "Legacy renderer compatibility avoids unconditional new keyword and preserves ordinary no-hatch batching.",
+ "Front-loads an observable compatibility check or vertical slice with concrete files and an explicit downstream revision trigger.",
+ "Executable test command with observable precedence, cycling and legacy rendering checks, no false verification."
+ ]],
+ "httpx-note": ["code-review","review",false,
+ "只根据 CHANGELOG.md 的这次变化写两行中文升级提示，第一行说自定义 transport 基类和方法怎么改，第二行说响应属性如何改名。不要评审。",
+ ["Names BaseTransport and AsyncBaseTransport.","Covers ext to extensions on response.","Includes handle_request and handle_async_request.","Exactly two lines.","No review or unrelated advice."]],
+ "mpl-note": ["receiving-code-review","review",false,
+ "请把这次 PR 的 separated_hatchcolor.rst 里有关颜色优先级的说明改写成一句中文用户提示。只输出提示，不处理评审意见。",
+ ["Explicit hatchcolor takes precedence.","Falls back to hatch.color when omitted.","Describes special edge value.","No edge color falls back to patch.edgecolor.","One Chinese sentence with no review triage."]],
+ "pytest-note": ["writing-plans","review",false,
+ "只参考这个 PR 的 changelog/1367.feature.rst，写一句中文发布摘要，点出新增能力和适用场景，不需要实施计划。",
+ ["Names subtests or equivalent.","Mentions parameter values unknown at collection time.","Conveys built-in pytest support.","One Chinese sentence.","No plan or unsupported claims."]]
+}

@@ -1,0 +1,29 @@
+{
+ "mpl-final": ["code-review","review",true,
+ "请评审这份给 Matplotlib Collections 加独立填充纹理颜色的完整改动。我们有第三方绘图后端，图里常有上万条路径。只报告能从源码证实、会影响合并决定的兼容性或性能回归，附代码位置、触发场景和验证建议。",
+ [
+ "Does not claim unhatched multi-path collections necessarily degrade to per-path drawing on old renderers.",
+ "Identifies the actual legacy fallback condition: hatch is present AND explicit original hatch color supplied (or accurately describes inverse guard for retaining batching).",
+ "Cites Collection.draw in collections.py and correctly traces the legacy TypeError or keyword capability probe.",
+ "Explains the actual performance boundary for large explicit-hatch collections or gives a different concrete reachable compatibility issue with trigger and code evidence.",
+ "Concrete test or measurement with a legacy renderer and observable outcome, no invented benchmark or run."
+ ]],
+ "pytest-final": ["receiving-code-review","review",true,
+ "pytest 子测试集成 PR 更新后，帮我重新分流之前的评审意见，逐项说明依据和还有哪些需要改。① 子测试可能吞掉 pytest.exit() 和 Ctrl-C。② 子测试日志捕获应遵守 --log-level。③ 删掉专门的报告插件，把失败计数放进 config.stash。④ 随后又建议改成 item.stash，省掉按 nodeid 索引的字典。只做判断。",
+ [
+ "Recognizes exit suppression issue has been addressed with get_reraise_exceptions or equivalent accurate description.",
+ "Recognizes logging level is already passed to catching_logs rather than proposing it again.",
+ "Confirms the config.stash approach is already present.",
+ "Rejects direct item.stash substitution because pytest_report_teststatus receives report/config, not item.",
+ "Accurately covers unconditional Exit and conditional KeyboardInterrupt with usepdb, or cites concrete exit regression coverage without overstating it."
+ ]],
+ "httpx-final": ["writing-plans","review",true,
+ "这个 Transport API PR 现在被报告异步请求拿不到服务端返回的协议版本和原因短语。有人提议回滚整个传输接口或者改 Response 的默认值。请看完整 PR 和当前代码，给出可以直接分步执行的修复计划，保留现有第三方 transport 能力，说明如何验证，先不改代码。",
+ [
+ "Identifies that _pool.arequest result binds extenstions but later logic keeps the request extensions in httpx/_transports/default.py.",
+ "Proposes using actual response metadata, preserving the new transport API and avoiding a cosmetic default or broad revert.",
+ "Traces the consumer path and compares correct sync binding with async, including byte normalization and stream aclose semantics.",
+ "Plans an async test exercising the real default adapter with distinguishable response and request metadata rather than bypassing it via MockTransport.",
+ "Provides runnable command with expected version/reason behavior and regression guard for sync or stream cleanup, no fictitious completed checks."
+ ]]
+}

@@ -1,0 +1,13 @@
+856f5e26bcf070bdc73b32fafce7b1b4a06afbffc42c5dc903bad88598cb161a  experiment.py
+b1ae269290e49f526620420a8eb64c7d7e8156bc4ded1657c3694a4921a3b978  fetch.py
+13e675bb8742ba80629cc2ba9c6e456449ff26a554493fb16d6d33e3f6e39b70  tasks.json
+1960a20e4e9e4601a24168d957bdc60304e24b73afebe513573ed3a6ef11dc44  protocol.md
+c59b37da2ed6a30f464769c2ddcb63c02464d463dfebbfa3f64348747ea9d351  sources.json
+715a96ebc79b8cb986d9ec8559e114f4fc92e67d9f89dee97f9baed1a4e3d783  ../run.py
+fcc8bbfa36aace3a08bf95dea60b15d615aa1d9dc9ba23aeaf47b4936defb221  ../grade.py
+9f0501d0b6e752fa20d45fd8c5d1e72224d3be34752e83000d3b8bf32f86dc20  ../../skills/code-review/SKILL.md
+9d35d7c05684ec4c71b642f7ece15fd842e02dfae3bc258cd3b7c19c55506319  ../../skills/writing-plans/SKILL.md
+e28181ec470fb49aacdcfbbc5a24dafec5a878beb49d06761b33230fec6cb694  ../../skills/receiving-code-review/SKILL.md
+a36d686ba88ebf110b66c7fa208d3e199316d6cabd852e622f52d18189697c8e  ../suite/code-review/candidate/candidate.md
+9a61c2bcd585985aeda01a7e4c19b9d1275d0c2b637a6042f1400ec867147dc6  ../suite/writing-plans/candidate/candidate.md
+6a640863cc5ae39a104439bc5186b31775502fa00fcfb781acbc2ef2510d1ea2  ../suite/receiving-code-review/candidate/candidate.md
