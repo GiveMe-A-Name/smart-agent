@@ -17,6 +17,45 @@ def fields(obj, names):
         check(isinstance(obj.get(key), str) and obj[key].strip(), f"Missing {key}")
 
 
+def validate_tracks(tracks, a, b, w, h, allow_dash=False):
+    allowed = ("ring", "line", "arrow")
+    if allow_dash:
+        allowed = allowed + ("dash-ring", "dash-line", "dash-arrow")
+    for kind, color, label, keys in tracks:
+        check(
+            re.fullmatch(r"#[0-9a-fA-F]{6}", color) and label and len(keys) >= 2,
+            label,
+        )
+        base_kind = kind[5:] if kind.startswith("dash-") else kind
+        length = len(keys[0])
+        check(
+            kind in allowed
+            and length % 2
+            and (
+                length == 3
+                if base_kind == "ring"
+                else length == 5
+                if base_kind == "arrow"
+                else length >= 5
+            ),
+            label,
+        )
+        last = a - 1
+        for n, *points in keys:
+            check(
+                isinstance(n, int) and last < n <= b and len(points) + 1 == length,
+                f"{label} F{n}",
+            )
+            check(
+                all(
+                    0 <= v <= (w if j % 2 == 0 else h)
+                    for j, v in enumerate(points)
+                ),
+                f"{label} F{n}",
+            )
+            last = n
+
+
 def validate(data, meta):
     fields(data, "title goal priority keep relation limits")
     check(data["topics"], "No topics")
@@ -41,50 +80,27 @@ def validate(data, meta):
                 "Match phases",
             )
             last = a - 1
-            for n, label, note, sync, (x, y, width, height) in phases:
+            for item in phases:
+                check(5 <= len(item) <= 7, f"Phase columns {item[:2]}")
+                n, label, note, sync, (x, y, width, height) = item[:5]
                 check(
                     isinstance(n, int) and last < n <= b and label and note and sync,
                     f"Phase {n}",
                 )
                 check(0 <= x < x + width <= w and 0 <= y < y + height <= h, f"Crop {n}")
+                if len(item) >= 6:
+                    check(isinstance(item[5], str), f"Guide note {n}")
+                if len(item) == 7:
+                    check(isinstance(item[6], bool), f"Phase ok flag {n}")
                 last = n
             check(clip["tracks"], f"Missing annotation for {clip['name']}")
-            for kind, color, label, keys in clip["tracks"]:
+            validate_tracks(clip["tracks"], a, b, w, h, allow_dash=False)
+            if "guideTracks" in clip and clip["guideTracks"] is not None:
                 check(
-                    re.fullmatch(r"#[0-9a-fA-F]{6}", color)
-                    and label
-                    and len(keys) >= 2,
-                    label,
+                    isinstance(clip["guideTracks"], list),
+                    f"Invalid guideTracks for {clip['name']}",
                 )
-                length = len(keys[0])
-                check(
-                    kind in ("ring", "line", "arrow")
-                    and length % 2
-                    and (
-                        length == 3
-                        if kind == "ring"
-                        else length == 5
-                        if kind == "arrow"
-                        else length >= 5
-                    ),
-                    label,
-                )
-                last = a - 1
-                for n, *points in keys:
-                    check(
-                        isinstance(n, int)
-                        and last < n <= b
-                        and len(points) + 1 == length,
-                        f"{label} F{n}",
-                    )
-                    check(
-                        all(
-                            0 <= v <= (w if j % 2 == 0 else h)
-                            for j, v in enumerate(points)
-                        ),
-                        f"{label} F{n}",
-                    )
-                    last = n
+                validate_tracks(clip["guideTracks"], a, b, w, h, allow_dash=True)
 
 
 def render(folder, analysis, target):

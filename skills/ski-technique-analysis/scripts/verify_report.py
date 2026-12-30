@@ -36,6 +36,9 @@ def verify(path, out):
                     check(
                         f"ti==={i} && ci==={j} && phase==={k} && n===clip.phases[phase][0]"
                     )
+                    check(
+                        "Boolean(clip.guideTracks?.length) === !$('idealPanel').hidden"
+                    )
                     if k == len(buttons[1:]) // 2:
                         page.evaluate(
                             "document.querySelector('article').scrollIntoView()"

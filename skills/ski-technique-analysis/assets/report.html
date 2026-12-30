@@ -16,7 +16,7 @@
         sans-serif;
     }
     main {
-      max-width: 1140px;
+      max-width: 1180px;
       margin: auto;
       padding: 22px;
     }
@@ -78,7 +78,8 @@
     nav,
     .row,
     .tools,
-    #legend {
+    #legend,
+    #idealLegend {
       display: flex;
       align-items: center;
       gap: 9px;
@@ -95,7 +96,7 @@
     article,
     .two {
       display: grid;
-      grid-template-columns: 40% 1fr;
+      grid-template-columns: 39% 1fr;
       gap: 16px;
       align-items: start;
     }
@@ -172,12 +173,29 @@
       color: #e9f4f7;
       margin-top: 10px;
     }
+    #legend span,
+    #idealLegend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
     #legend i {
       display: inline-block;
       border-radius: 50%;
       width: 9px;
       height: 9px;
-      margin-right: 4px;
+    }
+    #idealLegend {
+      font-size: 12px;
+      color: #cdeee0;
+      padding: 2px 2px 0;
+      gap: 10px;
+    }
+    #idealLegend i.dash {
+      display: inline-block;
+      width: 16px;
+      height: 0;
+      border-top: 2.5px dashed currentColor;
     }
     .stage {
       display: grid;
@@ -196,15 +214,90 @@
     .stage canvas {
       margin-bottom: 4px;
     }
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 12px 0 8px;
+      align-items: stretch;
+    }
+    .compare.split {
+      grid-template-columns: 1fr 1fr;
+    }
+    .panel {
+      background: #0d2532;
+      border-radius: 12px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .panel.ideal {
+      background: #0e2a29;
+      border: 1px solid #1e5b52;
+    }
+    .panel[hidden] {
+      display: none;
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 0 2px;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #1f4558;
+      color: #d6eef5;
+    }
+    .panel.ideal .badge {
+      background: #165948;
+      color: #aef7da;
+    }
+    .panel.ideal .badge.ok {
+      background: #1d6b47;
+      color: #d7ffe9;
+    }
+    .view-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: #8eb5c4;
+    }
+    .panel.ideal .view-tag {
+      color: #85d6be;
+    }
+    #zoom,
+    #zoomIdeal {
+      margin: 0;
+      background: #081a24;
+    }
+    .compare.split #zoom,
+    .compare.split #zoomIdeal {
+      aspect-ratio: 4 / 3;
+      object-fit: contain;
+    }
     .note {
       padding: 12px;
       background: #e7f7f2;
       border-radius: 10px;
-      margin: 10px 0;
+      margin: 10px 0 0;
       color: #18584f;
     }
-    #zoom {
-      margin: 12px 0;
+    .guide-note {
+      padding: 11px 13px;
+      background: #f2f9ec;
+      border-left: 4px dashed #2e8b57;
+      border-radius: 10px;
+      margin: 8px 0 0;
+      color: #1c4e32;
+      font-size: 14px;
+    }
+    .guide-note:empty {
+      display: none;
     }
     #detail section:first-child {
       margin-top: 0;
@@ -235,8 +328,13 @@
         padding: 10px;
       }
       article,
-      .two {
+      .two,
+      .compare,
+      .compare.split {
         display: block;
+      }
+      .panel {
+        margin-bottom: 10px;
       }
       .viewer {
         position: static;
@@ -325,9 +423,26 @@
           <div class="row"><small id="stage"></small><button id="swap">看另一个弯的同一动作</button></div>
           <h2 id="phase"></h2>
           <p id="note"></p>
-          <canvas id="zoom" width="800" height="410"></canvas
-          ><small>局部放大 · 关键位置手工标出，中间位置由程序估算</small>
+          <div class="compare" id="compare">
+            <div class="panel">
+              <div class="panel-head">
+                <span class="badge">当前实测</span>
+                <span class="view-tag">原片＋实测实线</span>
+              </div>
+              <canvas id="zoom" width="800" height="410"></canvas>
+            </div>
+            <div class="panel ideal" id="idealPanel" hidden>
+              <div class="panel-head">
+                <span class="badge" id="idealBadge">正确示范</span>
+                <span class="view-tag">同帧压暗＋参考虚线</span>
+              </div>
+              <canvas id="zoomIdeal" width="560" height="420"></canvas>
+              <div id="idealLegend"></div>
+            </div>
+          </div>
+          <small id="compareCaption">局部放大 · 关键位置手工标出，中间位置由程序估算</small>
           <div class="note" id="sync"></div>
+          <div class="guide-note" id="guide"></div>
         </section>
         <section id="why">
           <h3>为什么会这样</h3>
@@ -393,35 +508,56 @@
         t = (k - a[0]) / (b[0] - a[0] || 1);
       return b.slice(1).map((v, i) => a[i + 1] * (1 - t) + v * t);
     }
-    function draw(el, img, k, segment, crop) {
+    function draw(el, img, k, segment, crop, mode = "actual") {
       let c = el.getContext("2d"),
         [x, y, w, h] = crop || [0, 0, meta.width, meta.height];
       let scale = Math.min(el.width / w, el.height / h);
       c.save();
-      c.fillStyle = "#102936";
+      c.fillStyle = "#081a24";
       c.fillRect(0, 0, el.width, el.height);
       c.translate((el.width - w * scale) / 2, (el.height - h * scale) / 2);
       c.scale(scale, scale);
       c.translate(-x, -y);
-      c.drawImage(img, 0, 0);
-      if (segment && $("marks").checked)
-        for (let [type, color, label, keys] of segment.tracks) {
+      if (mode === "ideal") {
+        c.save();
+        c.filter = "brightness(0.74) saturate(0.35) contrast(1.04)";
+        c.drawImage(img, 0, 0);
+        c.restore();
+        c.fillStyle = "rgba(8, 28, 34, 0.24)";
+        c.fillRect(0, 0, meta.width, meta.height);
+      } else {
+        c.drawImage(img, 0, 0);
+      }
+      const trackList =
+        mode === "ideal"
+          ? segment?.guideTracks || []
+          : $("marks").checked
+            ? segment?.tracks || []
+            : [];
+      if (segment && trackList.length) {
+        let unit = Math.max(meta.width, meta.height) / 960;
+        for (let [rawType, color, label, keys] of trackList) {
+          const isDash = rawType.startsWith("dash-");
+          const type = isDash ? rawType.slice(5) : rawType;
           let p = points(keys, k);
           if (!p) continue;
-          let unit = Math.max(meta.width, meta.height) / 960;
-          function stroke() {
-            c.strokeStyle = "#0a2338";
-            c.lineWidth = 7 * unit;
+          function stroke(dashed, wScale = 1) {
+            c.setLineDash(dashed ? [9 * unit, 6 * unit] : []);
+            c.strokeStyle = isDash ? "rgba(6, 22, 32, 0.92)" : "#0a2338";
+            c.lineWidth = (isDash ? 6.6 : 7) * unit * wScale;
             c.stroke();
             c.strokeStyle = color;
-            c.lineWidth = 4 * unit;
+            c.lineWidth = (isDash ? 3.8 : 4) * unit * wScale;
             c.stroke();
+            c.setLineDash([]);
           }
           c.lineCap = c.lineJoin = "round";
-          c.beginPath();
-          c.moveTo(p[0], p[1]);
-          for (let j = 2; j < p.length; j += 2) c.lineTo(p[j], p[j + 1]);
-          stroke();
+          if (type !== "ring") {
+            c.beginPath();
+            c.moveTo(p[0], p[1]);
+            for (let j = 2; j < p.length; j += 2) c.lineTo(p[j], p[j + 1]);
+            stroke(isDash);
+          }
           if (type === "arrow") {
             let a = Math.atan2(p[3] - p[1], p[2] - p[0]);
             c.beginPath();
@@ -432,14 +568,22 @@
                 p[3] - 15 * unit * Math.sin(a + sign * 0.55),
               );
             }
-            stroke();
-          } else
+            stroke(false, isDash ? 0.95 : 1);
+          } else {
             for (let j = 0; j < p.length; j += 2) {
               c.beginPath();
-              c.arc(p[j], p[j + 1], (type === "ring" ? 17 : 4) * unit, 0, 7);
-              stroke();
+              c.arc(p[j], p[j + 1], (type === "ring" ? (isDash ? 13 : 17) : isDash ? 4.6 : 4) * unit, 0, 7);
+              if (isDash && type === "line") {
+                c.fillStyle = "#081d22";
+                c.fill();
+                stroke(false, 0.88);
+              } else {
+                stroke(isDash && type === "ring");
+              }
             }
+          }
         }
+      }
       c.restore();
     }
     function button(parent, label, action) {
@@ -473,7 +617,7 @@
           let stamp = document.createElement("time");
           stamp.textContent = time(k);
           b.append(stamp);
-          load(k).then((im) => draw(canvas, im, k, s, crop));
+          load(k).then((im) => draw(canvas, im, k, s, crop, "actual"));
         });
       });
     }
@@ -497,6 +641,17 @@
       txt("range", time(lo) + " – " + time(hi));
       txt("all", clip ? "全片" : "回片段");
       $("swap").disabled = !clip || topic.clips.length < 2;
+      const hasGuide = Boolean(clip?.guideTracks?.length);
+      $("compare").classList.toggle("split", hasGuide);
+      $("idealPanel").hidden = !hasGuide;
+      $("zoom").width = hasGuide ? 560 : 800;
+      $("zoom").height = hasGuide ? 420 : 410;
+      txt(
+        "compareCaption",
+        hasGuide
+          ? "左图与右图逐帧同步播放，实测与示范分屏对照、互不遮挡"
+          : "局部放大 · 关键位置手工标出，中间位置由程序估算",
+      );
       $("legend").replaceChildren();
       let seen = new Set();
       for (let [, color, label] of clip?.tracks || []) {
@@ -507,6 +662,18 @@
         dot.style.background = color;
         el.append(dot, label);
         $("legend").append(el);
+      }
+      $("idealLegend").replaceChildren();
+      let seenG = new Set();
+      for (let [, color, label] of clip?.guideTracks || []) {
+        if (seenG.has(label)) continue;
+        seenG.add(label);
+        let el = document.createElement("span"),
+          dot = document.createElement("i");
+        dot.className = "dash";
+        dot.style.color = color;
+        el.append(dot, label);
+        $("idealLegend").append(el);
       }
       show(k);
     }
@@ -522,11 +689,14 @@
         : -1;
       let img = await load(k);
       if (id !== token) return;
-      let [, title, note, sync, crop] = clip?.phases[phase] || [
+      let [, title, note, sync, crop, guideText, isOk] = clip?.phases[phase] || [
         0,
         "完整滑行",
         "点击回片段继续看技术分析。",
         "原片全景",
+        null,
+        "",
+        false,
       ];
       // Follow the skier between the framing boxes of consecutive observations.
       if (clip && k > clip.phases[phase][0] && phase + 1 < clip.phases.length) {
@@ -535,14 +705,21 @@
         const progress = (meta.times[k] - meta.times[begin]) / (meta.times[end] - meta.times[begin]);
         crop = crop.map((value, index) => value + progress * (nextCrop[index] - value));
       }
-      draw(film, img, k, clip);
-      draw($("zoom"), img, k, clip, crop);
+      draw(film, img, k, clip, null, "actual");
+      draw($("zoom"), img, k, clip, crop, "actual");
+      if (clip?.guideTracks?.length) {
+        draw($("zoomIdeal"), img, k, clip, crop, "ideal");
+        const badge = $("idealBadge");
+        badge.textContent = isOk ? "✓ 当前已到位" : "正确示范";
+        badge.classList.toggle("ok", Boolean(isOk));
+      }
       seek.value = k;
       txt("stamp", time(k) + "  /  帧号 " + k);
       txt("stage", clip?.name || "全片");
       txt("phase", title);
       txt("note", note);
       txt("sync", sync);
+      txt("guide", guideText || "");
       [...$("matrix").children].forEach((r, j) =>
         [...r.children].forEach((b, i) => b.classList.toggle("active", j === ci && phase === i - 1)),
       );
