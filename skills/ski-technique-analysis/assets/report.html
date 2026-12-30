@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>双板滑雪 · 动作复盘</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #143444;
+      background: #eff4f5;
+      font:
+        15px/1.65 -apple-system,
+        "PingFang SC",
+        sans-serif;
+    }
+    main {
+      max-width: 1140px;
+      margin: auto;
+      padding: 22px;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0 0 8px;
+    }
+    h1 {
+      font-size: clamp(22px, 3vw, 32px);
+    }
+    h2 {
+      font-size: 21px;
+    }
+    h3 {
+      font-size: 16px;
+      color: #076c61;
+    }
+    p {
+      color: #365766;
+    }
+    small,
+    time {
+      font: 600 12px/1.6 monospace;
+      color: #55717f;
+    }
+    section,
+    details {
+      padding: 18px;
+      background: white;
+      border: 1px solid #dbe6e9;
+      border-radius: 16px;
+      margin: 13px 0;
+    }
+    button,
+    select {
+      font-size: 14px;
+      line-height: 1.45;
+      font-family: inherit;
+      font-weight: 600;
+      padding: 9px 12px;
+      background: white;
+      border: 1px solid #d1e1e6;
+      border-radius: 9px;
+      cursor: pointer;
+      color: inherit;
+    }
+    button:hover,
+    .active {
+      outline: 2px solid #118779;
+    }
+    .selected,
+    #play {
+      background: #00776a;
+      color: white;
+      border-color: transparent;
+    }
+    nav,
+    .row,
+    .tools,
+    #legend {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    .row,
+    .tools {
+      justify-content: space-between;
+    }
+    nav button {
+      flex: 1;
+      min-width: 135px;
+    }
+    article,
+    .two {
+      display: grid;
+      grid-template-columns: 40% 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .two {
+      grid-template-columns: 1fr 1fr;
+    }
+    .hero {
+      background: #0f3041;
+      color: white;
+      padding: 20px;
+      border-radius: 16px;
+      margin: 12px 0;
+    }
+    .hero p,
+    .viewer small {
+      color: #daebf0;
+    }
+    .hero h3 {
+      color: #73e2c9;
+    }
+    .hero p {
+      margin: 0;
+    }
+    .viewer {
+      background: #102936;
+      color: white;
+      border-radius: 16px;
+      position: sticky;
+      top: 8px;
+      overflow: hidden;
+    }
+    .screen {
+      position: relative;
+      background: #071c27;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      border-radius: 8px;
+    }
+    #film {
+      height: min(61vh, 680px);
+      object-fit: contain;
+    }
+    #stamp {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 9px;
+      background: #092332df;
+      color: white;
+      border-radius: 7px;
+    }
+    .controls {
+      padding: 12px;
+    }
+    .tools button,
+    select {
+      padding: 8px;
+      background: #25485a;
+      border: 0;
+      color: white;
+    }
+    input {
+      accent-color: #16b29a;
+      cursor: pointer;
+    }
+    #seek {
+      width: 100%;
+      margin: 12px 0;
+    }
+    #legend {
+      font-size: 13px;
+      color: #e9f4f7;
+      margin-top: 10px;
+    }
+    #legend i {
+      display: inline-block;
+      border-radius: 50%;
+      width: 9px;
+      height: 9px;
+      margin-right: 4px;
+    }
+    .stage {
+      display: grid;
+      gap: 8px;
+      grid-template-columns: 110px repeat(var(--cols), minmax(0, 1fr));
+      align-items: center;
+      margin-top: 12px;
+    }
+    .stage button {
+      padding: 4px;
+      overflow-wrap: anywhere;
+    }
+    .stage time {
+      display: block;
+    }
+    .stage canvas {
+      margin-bottom: 4px;
+    }
+    .note {
+      padding: 12px;
+      background: #e7f7f2;
+      border-radius: 10px;
+      margin: 10px 0;
+      color: #18584f;
+    }
+    #zoom {
+      margin: 12px 0;
+    }
+    #detail section:first-child {
+      margin-top: 0;
+    }
+    summary,
+    a {
+      color: #00675e;
+      cursor: pointer;
+    }
+    label {
+      white-space: nowrap;
+      font-size: 13px;
+    }
+    footer {
+      font-size: 13px;
+      color: #587482;
+    }
+    #finding {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    @media (max-width: 780px) {
+      main {
+        padding: 10px;
+      }
+      article,
+      .two {
+        display: block;
+      }
+      .viewer {
+        position: static;
+        margin-bottom: 12px;
+      }
+      #film {
+        height: 48vh;
+      }
+      section {
+        padding: 13px;
+      }
+      .stage {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .stage button:first-child {
+        grid-column: 1/-1;
+      }
+      .stage button {
+        font-size: 12px;
+      }
+      .tools {
+        gap: 4px;
+      }
+      .tools button,
+      select {
+        padding: 7px;
+      }
+      nav button {
+        min-width: 110px;
+      }
+      .two p {
+        margin-bottom: 12px;
+      }
+    }
+  </style>
+  <main>
+    <small>▲　双板滑雪　 /　 逐帧复盘</small>
+    <h1 id="title"></h1>
+    <p id="goal"></p>
+    <div class="hero two">
+      <div>
+        <h3>下一趟优先练</h3>
+        <p id="priority"></p>
+      </div>
+      <div>
+        <h3>值得保留</h3>
+        <p id="keep"></p>
+      </div>
+    </div>
+    <h3>回放时看哪里</h3>
+    <p id="relation"></p>
+    <nav id="topics"></nav>
+    <section>
+      <div class="row">
+        <h2 id="name"></h2>
+        <a href="#why">原因与练习 ↓</a>
+      </div>
+      <p id="finding"></p>
+      <small>点左侧按钮慢放，点图片停在那一刻</small>
+      <div id="matrix"></div>
+    </section>
+    <article>
+      <div class="viewer">
+        <div class="screen"><canvas id="film"></canvas><time id="stamp"></time></div>
+        <div class="controls">
+          <div class="row">
+            <small id="range"></small><label><input id="loop" type="checkbox" checked />循环</label
+            ><label><input type="checkbox" id="marks" checked />标注</label>
+          </div>
+          <input type="range" id="seek" aria-label="帧号" />
+          <div class="tools">
+            <button id="prev">−1 帧</button><button id="play">▶ 播放</button
+            ><button id="next">+1 帧</button
+            ><select id="rate" aria-label="播放速度">
+              <option value=".1">0.1×</option>
+              <option value=".25" selected>0.25×</option>
+              <option value=".5">0.5×</option>
+              <option value="1">1×</option></select
+            ><button id="all">全片</button>
+          </div>
+          <div id="legend"></div>
+        </div>
+      </div>
+      <div id="detail">
+        <section>
+          <div class="row"><small id="stage"></small><button id="swap">看另一个弯的同一动作</button></div>
+          <h2 id="phase"></h2>
+          <p id="note"></p>
+          <canvas id="zoom" width="800" height="410"></canvas
+          ><small>局部放大 · 关键位置手工标出，中间位置由程序估算</small>
+          <div class="note" id="sync"></div>
+        </section>
+        <section id="why">
+          <h3>为什么会这样</h3>
+          <p id="mechanism"></p>
+        </section>
+        <section>
+          <h3>下一趟怎么试</h3>
+          <p id="exercise"></p>
+          <h3>怎么看练对了</h3>
+          <p id="test"></p>
+        </section>
+      </div>
+    </article>
+    <details>
+      <summary>哪些地方看不清？参考了哪些资料？</summary>
+      <p id="limits"></p>
+      <div id="refs"></div>
+    </details>
+    <footer>离线无声回放 · 文件包含完整影像 · ← → 逐帧，空格播放或暂停 · 标注为画面上的参考线</footer>
+  </main>
+  <script>
+    const [meta, report] = /*DATA*/,
+      frames = [/*FRAMES*/];
+    const $ = (id) => document.getElementById(id),
+      txt = (id, v) => ($(id).textContent = v),
+      time = (n) => meta.times[n].toFixed(2) + " 秒";
+    const cache = new Map(),
+      film = $("film"),
+      seek = $("seek"),
+      viewer = document.querySelector(".viewer");
+    film.width = meta.width;
+    film.height = meta.height;
+    let topic,
+      clip,
+      ci,
+      ti,
+      n,
+      lo,
+      hi,
+      phase,
+      playing = false,
+      token = 0,
+      anim,
+      origin,
+      epoch;
+    function load(k) {
+      if (!cache.has(k)) {
+        const im = new Image();
+        im.src = "data:image/webp;base64," + frames[k];
+        cache.set(
+          k,
+          im.decode().then(() => im),
+        );
+        if (cache.size > 42) cache.delete(cache.keys().next().value);
+      }
+      return cache.get(k);
+    }
+    function points(keys, k) {
+      let j = keys.findIndex((a) => a[0] >= k);
+      if (j < 0 || k < keys[0][0]) return;
+      let b = keys[j],
+        a = keys[j - 1] || b,
+        t = (k - a[0]) / (b[0] - a[0] || 1);
+      return b.slice(1).map((v, i) => a[i + 1] * (1 - t) + v * t);
+    }
+    function draw(el, img, k, segment, crop) {
+      let c = el.getContext("2d"),
+        [x, y, w, h] = crop || [0, 0, meta.width, meta.height];
+      let scale = Math.min(el.width / w, el.height / h);
+      c.save();
+      c.fillStyle = "#102936";
+      c.fillRect(0, 0, el.width, el.height);
+      c.translate((el.width - w * scale) / 2, (el.height - h * scale) / 2);
+      c.scale(scale, scale);
+      c.translate(-x, -y);
+      c.drawImage(img, 0, 0);
+      if (segment && $("marks").checked)
+        for (let [type, color, label, keys] of segment.tracks) {
+          let p = points(keys, k);
+          if (!p) continue;
+          let unit = Math.max(meta.width, meta.height) / 960;
+          function stroke() {
+            c.strokeStyle = "#0a2338";
+            c.lineWidth = 7 * unit;
+            c.stroke();
+            c.strokeStyle = color;
+            c.lineWidth = 4 * unit;
+            c.stroke();
+          }
+          c.lineCap = c.lineJoin = "round";
+          c.beginPath();
+          c.moveTo(p[0], p[1]);
+          for (let j = 2; j < p.length; j += 2) c.lineTo(p[j], p[j + 1]);
+          stroke();
+          if (type === "arrow") {
+            let a = Math.atan2(p[3] - p[1], p[2] - p[0]);
+            c.beginPath();
+            for (let sign of [-1, 1]) {
+              c.moveTo(p[2], p[3]);
+              c.lineTo(
+                p[2] - 15 * unit * Math.cos(a + sign * 0.55),
+                p[3] - 15 * unit * Math.sin(a + sign * 0.55),
+              );
+            }
+            stroke();
+          } else
+            for (let j = 0; j < p.length; j += 2) {
+              c.beginPath();
+              c.arc(p[j], p[j + 1], (type === "ring" ? 17 : 4) * unit, 0, 7);
+              stroke();
+            }
+        }
+      c.restore();
+    }
+    function button(parent, label, action) {
+      let b = document.createElement("button");
+      b.textContent = label;
+      b.onclick = action;
+      parent.append(b);
+      return b;
+    }
+    function matrix() {
+      $("matrix").replaceChildren();
+      topic.clips.forEach((s, j) => {
+        let row = document.createElement("div");
+        row.className = "stage";
+        row.style.setProperty("--cols", s.phases.length);
+        $("matrix").append(row);
+        button(row, "▶ " + s.name, () => {
+          select(j, s.start);
+          toggle();
+          document.querySelector("article").scrollIntoView();
+        });
+        s.phases.forEach(([k, label, , , crop]) => {
+          let b = button(row, label, () => {
+            select(j, k);
+            document.querySelector("article").scrollIntoView();
+          });
+          let canvas = document.createElement("canvas");
+          canvas.width = 340;
+          canvas.height = 240;
+          b.prepend(canvas);
+          let stamp = document.createElement("time");
+          stamp.textContent = time(k);
+          b.append(stamp);
+          load(k).then((im) => draw(canvas, im, k, s, crop));
+        });
+      });
+    }
+    function choose(j) {
+      ti = j;
+      topic = report.topics[j];
+      for (let key of ["name", "finding", "mechanism", "exercise", "test"])
+        txt(key, topic[key]);
+      [...$("topics").children].forEach((b, k) => b.classList.toggle("selected", k === j));
+      matrix();
+      select(0, topic.clips[0].phases[0][0]);
+    }
+    function select(j, k) {
+      pause();
+      ci = j;
+      clip = topic.clips[j];
+      lo = clip ? clip.start : 0;
+      hi = clip ? clip.end : frames.length - 1;
+      seek.min = lo;
+      seek.max = hi;
+      txt("range", time(lo) + " – " + time(hi));
+      txt("all", clip ? "全片" : "回片段");
+      $("swap").disabled = !clip || topic.clips.length < 2;
+      $("legend").replaceChildren();
+      let seen = new Set();
+      for (let [, color, label] of clip?.tracks || []) {
+        if (seen.has(label)) continue;
+        seen.add(label);
+        let el = document.createElement("span"),
+          dot = document.createElement("i");
+        dot.style.background = color;
+        el.append(dot, label);
+        $("legend").append(el);
+      }
+      show(k);
+    }
+    async function show(k) {
+      n = Math.max(lo, Math.min(hi, k));
+      k = n;
+      let id = ++token;
+      phase = clip
+        ? Math.max(
+            0,
+            clip.phases.findLastIndex((p) => p[0] <= k),
+          )
+        : -1;
+      let img = await load(k);
+      if (id !== token) return;
+      let [, title, note, sync, crop] = clip?.phases[phase] || [
+        0,
+        "完整滑行",
+        "点击回片段继续看技术分析。",
+        "原片全景",
+      ];
+      // Follow the skier between the framing boxes of consecutive observations.
+      if (clip && k > clip.phases[phase][0] && phase + 1 < clip.phases.length) {
+        const [begin] = clip.phases[phase],
+          [end, , , , nextCrop] = clip.phases[phase + 1];
+        const progress = (meta.times[k] - meta.times[begin]) / (meta.times[end] - meta.times[begin]);
+        crop = crop.map((value, index) => value + progress * (nextCrop[index] - value));
+      }
+      draw(film, img, k, clip);
+      draw($("zoom"), img, k, clip, crop);
+      seek.value = k;
+      txt("stamp", time(k) + "  /  帧号 " + k);
+      txt("stage", clip?.name || "全片");
+      txt("phase", title);
+      txt("note", note);
+      txt("sync", sync);
+      [...$("matrix").children].forEach((r, j) =>
+        [...r.children].forEach((b, i) => b.classList.toggle("active", j === ci && phase === i - 1)),
+      );
+      film.dataset.frame = k;
+      if (playing) for (let d = 1; d <= 5 && k + d <= hi; d++) load(k + d);
+    }
+    function pause() {
+      playing = false;
+      cancelAnimationFrame(anim);
+      txt("play", "▶ 播放");
+    }
+    function tick(now) {
+      if (!playing) return;
+      let t = origin + ((now - epoch) * Number($("rate").value)) / 1000;
+      const end = meta.times[hi + 1] ?? meta.duration;
+      if (t >= end) {
+        if (!$("loop").checked) {
+          pause();
+          show(hi);
+          return;
+        }
+        epoch = now;
+        t = origin = meta.times[lo];
+      }
+      let k = t < meta.times[n] ? lo : n;
+      while (k < hi && meta.times[k + 1] <= t) k++;
+      if (k !== n) show(k);
+      anim = requestAnimationFrame(tick);
+    }
+    function toggle() {
+      if (playing) return pause();
+      if (n === hi) show(lo);
+      playing = true;
+      origin = meta.times[n];
+      epoch = performance.now();
+      txt("play", "Ⅱ 暂停");
+      anim = requestAnimationFrame(tick);
+    }
+    function jump(k) {
+      pause();
+      show(k);
+    }
+    $("play").onclick = toggle;
+    $("next").onclick = () => jump(n + 1);
+    $("prev").onclick = () => jump(n - 1);
+    $("rate").onchange = () => {
+      origin = meta.times[n];
+      epoch = performance.now();
+    };
+    $("all").onclick = () => (clip ? select(-1, n) : select(0, topic.clips[0].start));
+    $("swap").onclick = () => {
+      let j = (ci + 1) % topic.clips.length;
+      select(j, topic.clips[j].phases[phase][0]);
+    };
+    $("marks").onchange = () => {
+      matrix();
+      show(n);
+    };
+    seek.oninput = () => jump(+seek.value);
+    document.onkeydown = (e) => {
+      if (
+        e.target.tagName === "SELECT" ||
+        (e.code === "Space" && e.target.matches("input[type=checkbox]"))
+      )
+        return;
+      if (["Space", "ArrowLeft", "ArrowRight"].includes(e.code)) {
+        e.preventDefault();
+        if (e.code === "Space") toggle();
+        else jump(n + (e.code === "ArrowLeft" ? -1 : 1));
+      }
+    };
+    for (let key of ["title", "goal", "keep", "priority", "relation", "limits"]) txt(key, report[key]);
+    report.topics.forEach((t, j) => button($("topics"), j + 1 + " · " + t.name, () => choose(j)));
+    for (let [label, url] of report.sources) {
+      let a = document.createElement("a");
+      a.textContent = label;
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      $("refs").append(a, document.createElement("br"));
+    }
+    choose(0);
+  </script>
+</html>

@@ -36,7 +36,7 @@ Some skills also include supporting materials such as:
 
 ## Included Topics
 
-The repository currently contains skills covering common engineering workflows:
+The repository includes skills for engineering workflows and specialized analysis:
 
 - `brainstorming`: collaboratively exploring open ideas and problems to make the possibility space clearer
 - `explain-pr`: briefly explaining a PR's problem, approach, and resulting changes in conversation, grounded in the actual diff
@@ -46,6 +46,7 @@ The repository currently contains skills covering common engineering workflows:
 - `writing-plans`: turning settled goals into scoped, verifiable execution plans
 - `know-me`: turning recurring collaboration friction and user corrections from recent CLI conversations into global preferences or repository-specific guidance in `AGENTS.md` / `CLAUDE.md`
 - `check-decisions`: checking the current discussion or proposal for remaining uncertainties or unstated assumptions that require a human decision (invoked explicitly with `/check-decisions`)
+- [`ski-technique-analysis`](skills/ski-technique-analysis/SKILL.md) reviews alpine skiing videos across consecutive turns and generates an offline, frame-by-frame coaching report.
 
 ## Installation
 

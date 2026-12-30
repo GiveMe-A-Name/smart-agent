@@ -2,3 +2,6 @@
 evals.json
 logs/
 log/app.log
+
+# Python bytecode from skill scripts
+__pycache__/
