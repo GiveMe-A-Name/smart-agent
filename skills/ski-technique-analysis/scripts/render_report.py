@@ -74,6 +74,17 @@ def validate_comparison(c, a, b, actions):
         f"Invalid comparison timing {c['timing']} for {a}..{b}",
     )
 
+    if c["action"] == "ski_lag" and "flatFrames" in c:
+        frames = c["flatFrames"]
+        check(
+            c["turn"] == c["side"]
+            and isinstance(frames, list)
+            and len(frames) == 2
+            and all(type(f) is int for f in frames)
+            and start < frames[0] < peak < frames[1] < end,
+            "ski_lag flatFrames must straddle the peak inside timing for an inside ski",
+        )
+
 
 def validate(data, meta, actions=BUILTINS):
     fields(data, "title goal priority keep relation limits")

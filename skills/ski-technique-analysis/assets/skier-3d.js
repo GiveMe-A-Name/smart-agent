@@ -1,5 +1,5 @@
 // Local right-handed coordinates in metres: x right, y up, z towards the tips.
-// The projection uses the same world joints for all views and the inset.
+// Keep both poses and the inset in the skier’s local frame. Only user input rotates the view.
 const Ski3D = (() => {
   "use strict";
   const library = new Map();
@@ -8,6 +8,7 @@ const Ski3D = (() => {
       library.has(id) ||
       !["skis", "legs", "body", "hands", "shoulders"].includes(def.focus) ||
       typeof def.motion !== "function" ||
+      (def.speed !== undefined && !(Number.isFinite(def.speed) && def.speed > 0)) ||
       !def.title ||
       !def.cue ||
       !def.error ||
@@ -20,7 +21,47 @@ const Ski3D = (() => {
     t = Math.min(1, Math.max(0, t));
     return t * t * (3 - 2 * t);
   };
+  // Integrate the route in snow coordinates. Bring each earlier tail mark
+  // into the current skier frame so the track curves while the rig stays fixed.
+  // Cache by clip so a jump to the peak matches forward or reverse playback.
+  const paths = new WeakMap();
   function lesson(clip, k, times) {
+    const def = library.get(clip.comparison.action);
+    if (!def?.speed) return sample(clip, k, times);
+    let path = paths.get(clip);
+    if (!path || path.times !== times) {
+      path = { times, frames: [] };
+      paths.set(clip, path);
+    }
+    const frames = path.frames;
+    const index = k - clip.start;
+    while (frames.length <= index) {
+      const f = clip.start + frames.length;
+      const pair = sample(clip, f, times);
+      for (const key of ["good", "error"]) {
+        const p = pair[key],
+          previous = frames.at(-1)?.[key];
+        const distance = previous ? (times[f] - times[f - 1]) * def.speed : 0;
+        const tangent = previous ? (p.heading + previous.heading) / 2 : p.heading;
+        const x = (previous?.snow.x ?? 0) + distance * sin(tangent);
+        const z = (previous?.snow.z ?? 0) + distance * cos(tangent);
+        const traces = p.legs.map((leg, i) => {
+          const tail = leg.tail;
+          const samples = frames.slice(-11).map((item) => {
+            const prev = item[key],
+              t = rot(prev.legs[i].tail, prev.heading);
+            return rot([prev.snow.x - x + t[0], 0, prev.snow.z - z + t[2]], -p.heading);
+          });
+          samples.push([tail[0], 0, tail[2]]);
+          return samples;
+        });
+        p.snow = { x, z, traces, travel: (previous?.snow.travel ?? 0) + distance };
+      }
+      frames.push(pair);
+    }
+    return frames[index];
+  }
+  function sample(clip, k, times) {
     const c = clip.comparison,
       def = library.get(c.action);
     if (!def) throw Error("未注册动作 " + c.action);
@@ -29,6 +70,7 @@ const Ski3D = (() => {
     const ramp = (i, j) => smooth((at - times[i]) / (times[j] - times[i]));
     const turn = { left: -1, right: 1, straight: 0 }[c.turn];
     const context = {
+      times,
       turn,
       side: { left: -1, right: 1 }[c.side] || -turn || 1,
       frame: k,
@@ -73,6 +115,17 @@ const Ski3D = (() => {
     if (!(d > abs(l - m) && d < l + m)) throw Error("Joint target out of reach: " + d);
     return add(add(a, u, h), unit(add(dir, u, -dot(dir, u))), sqrt(l * l - h * h));
   }
+  // The shin follows the boot cuff in the frontal plane. Solve its forward
+  // flexion in the plane spanned by this ski's normal and its longitudinal axis.
+  function cuffKnee(ankle, hip, normal, axis) {
+    const v = sub(hip, ankle),
+      y = dot(v, normal),
+      z = dot(v, axis);
+    const q = (dot(v, v) + 0.43 ** 2 - 0.44 ** 2) / (0.86 * hypot(y, z));
+    if (abs(q) > 1) throw Error("Unreachable edge stance");
+    const flex = Math.atan2(z, y) + Math.acos(q);
+    return add(add(ankle, normal, 0.43 * cos(flex)), axis, 0.43 * sin(flex));
+  }
   function pose(ctx, target) {
     const { turn, progress, frame } = ctx;
     const {
@@ -85,19 +138,20 @@ const Ski3D = (() => {
       pitch = 0,
       roll = 0,
     } = target;
-    const yaw = turn * (progress - 0.5) * 1.05,
-      edge = 0.304 * e,
+    if (!Number.isFinite(heading)) throw Error("Invalid path heading");
+    const edge = 0.304 * e,
       up = [sin(edge), cos(edge), 0],
       H = [0.238 * e + hipShift, 0.922 - 0.035 * e * e + hipLift, -0.092 + hipForward],
-      torso = rot(unit([-0.075 * e + roll, 1, 0.39 + 0.075 * e * e + pitch]), -0.29 * yaw + shoulderYaw),
+      torso = rot(unit([-0.075 * e + roll, 1, 0.39 + 0.075 * e * e + pitch]), shoulderYaw),
       S = add(H, torso, 0.508),
-      side = unit(cross(torso, rot(Z, -0.3 * yaw + shoulderYaw))),
+      side = unit(cross(torso, rot(Z, shoulderYaw))),
       forward = cross(side, torso),
       head = add(add(S, Y, 0.199), forward, 0.052),
       legs = [];
     for (const s of [-1, 1]) {
       const {
         skiYaw = 0,
+        bank,
         spread = 0,
         lead = 0,
         handOut = 0,
@@ -107,17 +161,19 @@ const Ski3D = (() => {
         highlight = true,
       } = target.leg?.(s) || {};
       const axis = rot(Z, skiYaw),
-        base = [s * (0.14 + spread), 0.013 + 0.047 * abs(sin(edge)), s * 0.036 * e + lead],
-        ankle = add(base, up, 0.105),
+        normal = bank === undefined ? rot(up, skiYaw) : rot([sin(bank), cos(bank), 0], skiYaw),
+        lift =
+          bank === undefined ? 0.013 + 0.047 * abs(sin(edge)) : 0.039 * abs(sin(bank)) + 0.013 * cos(bank),
+        base = [s * (0.14 + spread), lift, s * 0.036 * e + lead],
+        ankle = add(base, normal, 0.105),
         hip = add(H, rot(X, -0.16 * e), s * 0.105),
-        knee = joint(ankle, hip, 0.43, 0.44, rot([s * 0.105, 0, 1], skiYaw)),
+        knee =
+          bank !== undefined
+            ? cuffKnee(ankle, hip, normal, axis)
+            : joint(ankle, hip, 0.43, 0.44, rot([s * 0.105, 0, 1], skiYaw)),
         shoulder = add(S, side, s * 0.182),
         wrist = add(
-          add(
-            add(shoulder, side, s * (0.202 + handOut)),
-            rot(Z, -0.3 * yaw + shoulderYaw),
-            0.325 + handForward,
-          ),
+          add(add(shoulder, side, s * (0.202 + handOut)), rot(Z, shoulderYaw), 0.325 + handForward),
           Y,
           -0.362 + handLift,
         ),
@@ -132,6 +188,9 @@ const Ski3D = (() => {
         s,
         highlight,
         axis,
+        skiYaw,
+        bank,
+        normal,
         base,
         ankle,
         hip,
@@ -148,13 +207,12 @@ const Ski3D = (() => {
     if (legs[0].tip[0] >= legs[1].tip[0] || legs[0].tail[0] >= legs[1].tail[0])
       throw Error("Skis cross at frame " + frame);
     if (!legs.some((leg) => leg.highlight)) throw Error("No highlighted side at frame " + frame);
-    const p = { yaw: yaw + heading, e, up, H, S, head, legs, side, forward, torso };
+    const p = { heading, e, up, H, S, head, legs, side, forward, torso };
     for (const obj of [p, ...legs])
       for (const key in obj) {
         const point = obj[key];
         if (!Array.isArray(point) || key === "legs") continue;
         if (!point.every(Number.isFinite)) throw Error("Non-finite " + key + " at frame " + frame);
-        if (heading) obj[key] = rot(point, heading);
       }
     return p;
   }
@@ -200,7 +258,8 @@ const Ski3D = (() => {
     [0.91, 0.031, 0.07],
     [0.926, 0, 0.08],
   ];
-  function skiShape(l, up, P) {
+  function skiShape(l, P) {
+    const up = l.normal;
     const point = ([z, x, h], sign) =>
       P(add(add(add(l.base, cross(up, l.axis), sign * x), l.axis, z), up, h));
     return skiProfile.map((r) => point(r, 1)).concat([...skiProfile].reverse().map((r) => point(r, -1)));
@@ -225,13 +284,13 @@ const Ski3D = (() => {
   const colors = ["#30f0d0", "#ffab54"];
   function model(pair, mode, angle, bones) {
     const focus = pair.def.focus;
-    const { yaw, e, up, H, S, head, legs, side, forward, torso } = mode === "error" ? pair.error : pair.good;
+    const { H, S, head, legs, side, forward, torso, snow } = mode === "error" ? pair.error : pair.good;
     const A = angle * rad,
       tilt = 0.217,
       P = (p) => {
         let [x, y, z] = rot(p, A);
         return [
-          250 + 202 * x - 18 * e * cos(A),
+          250 + (focus === "skis" ? 22 * cos(A) ** 2 : 0) + 202 * x,
           397 - 202 * (y * cos(tilt) + z * sin(tilt)),
           z * cos(tilt) - y * sin(tilt),
         ];
@@ -339,18 +398,28 @@ const Ski3D = (() => {
     const ground = [];
     for (let i = -8; i <= 8; i++)
       for (let k of [0, 1]) {
-        let pts = [-4, 4].map((j) => P(k ? [i * 0.28, 0, j] : [j, 0, i * 0.28]));
+        const offset = snow && !k ? snow.travel % 0.28 : 0;
+        const coord = i * 0.28 - offset;
+        let pts = [-4, 4].map((j) => P(k ? [coord, 0, j] : [j, 0, coord]));
         ground.push(line(pts, "#bfd3de", 0.75));
       }
+    if (snow) {
+      for (const trace of snow.traces) {
+        if (trace.length < 2) continue;
+        const track = trace.map(P);
+        ground.push(line(track, "#ffffff", 8), line(track, "#7ca5b9", 2));
+      }
+    }
     let ring = Array.from({ length: 101 }, (_, i) =>
       P([0.978 * cos((i * PI) / 50), 0, 0.978 * sin((i * PI) / 50)]),
     );
     ground.push(line(ring, "#9ab8cb", 1.2, "5 6"));
     for (let l of legs) {
       let { s, base, ankle, hip, knee, shoulder, wrist, elbow, tip, tail } = l;
-      const Z = l.axis,
+      const up = l.normal,
+        Z = l.axis,
         ski = (x, z, h = 0) => add(add(add(base, cross(up, Z), x), Z, z), up, h);
-      const points = skiShape(l, up, P);
+      const points = skiShape(l, P);
       under.push(
         line(
           [P(tail), P(tip)].map(([x, y]) => [x + 5, y + 4]),
@@ -379,10 +448,10 @@ const Ski3D = (() => {
             s < 0 ? "#25cbb6" : "#ff9744",
           ),
         );
-      under.push(line([P(ski(0, -0.48)), P(ski(0, 0.58))], "#b1c5db", 1.5));
+      under.push('<g class="ski-axis">' + line([P(ski(0, -0.48)), P(ski(0, 0.58))], "#b1c5db", 1.5) + "</g>");
       if (focus === "skis" && l.highlight) {
         for (const { p, stroke, light, dash } of layers(pair, mode)) {
-          const shape = skiShape(p.legs[s < 0 ? 0 : 1], p.up, P);
+          const shape = skiShape(p.legs[s < 0 ? 0 : 1], P);
           under.push(
             '<polygon points="' +
               shape.map(pt).join(" ") +
@@ -458,8 +527,8 @@ const Ski3D = (() => {
       -0.099,
     );
     tube(S, head, 0.085, 0.082, "coal", 0.014);
-    let face = rot(Z, -yaw * 0.5),
-      ear = rot(X, -yaw * 0.5);
+    const face = Z,
+      ear = X;
     shell(
       head,
       Y,
@@ -493,6 +562,26 @@ const Ski3D = (() => {
       let p = add(head, ear, s * 0.104);
       tube(add(p, Y, -0.046), add(p, Y, 0.006), 0.037, 0.038, "coal", -0.03);
     }
+    if (focus === "skis") {
+      // Red and green show the same leg from hip to binding, including the
+      // near edge at the heel. Keep the unmarked ski and leg neutral.
+      for (const { p, wrong, stroke, light, dash } of layers(pair, mode)) {
+        for (const l of p.legs.filter((l) => l.highlight && l.bank !== undefined)) {
+          const cuff = [l.knee, l.ankle, l.base].map(P);
+          const edge = [-1, 1].map((k) => P(add(l.base, cross(l.normal, l.axis), k * 0.054)));
+          if (mode === "both" && wrong) over.push(line(cuff, "#ff41572e", 16));
+          if (mode === "both" && bones) over.push(line([P(l.hip), P(l.knee)], stroke, 3, dash));
+          over.push(
+            line(cuff, stroke, 6, dash),
+            line(cuff, light, 3, dash),
+            dot2(cuff[0], 4.5, light, stroke, 1.8),
+            dot2(cuff[1], 3.8, light, stroke, 1.5),
+            line(edge, stroke, 5.5),
+            line(edge, light, 2.6),
+          );
+        }
+      }
+    }
     if (bones) {
       function bone(pts, c, w = 2.5) {
         let b = pts.map(P);
@@ -505,7 +594,8 @@ const Ski3D = (() => {
       for (let l of [...legs].sort((a, b) => P(b.knee)[2] - P(a.knee)[2])) {
         let c = colors[l.s < 0 ? 0 : 1];
         if (focus !== "hands" || !l.highlight) bone([l.shoulder, l.elbow, l.wrist], c, 2.2);
-        if (!["body", "legs"].includes(focus) || !l.highlight) bone([l.hip, l.knee, l.ankle], c, 3.1);
+        if (focus === "skis" && l.highlight && l.bank !== undefined) bone([l.hip, l.knee], c, 2.5);
+        else if (!["body", "legs"].includes(focus) || !l.highlight) bone([l.hip, l.knee, l.ankle], c, 3.1);
       }
     }
     for (const { p, wrong, stroke, light, dash } of layers(pair, mode)) {
@@ -585,7 +675,7 @@ const Ski3D = (() => {
       if (focus === "skis") {
         for (const l of p.legs) {
           const [x, y] = project(l.base);
-          const points = skiShape(l, p.up, project)
+          const points = skiShape(l, project)
             .map((q) => q.join(","))
             .join(" ");
           content +=

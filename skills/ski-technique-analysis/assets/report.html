@@ -564,7 +564,7 @@
           <div class="compare" id="compare">
             <div class="panel">
               <div class="panel-head">
-                <span class="badge">当前实测</span>
+                <span class="badge">原片观察</span>
                 <span class="view-tag">原片＋动作实线</span>
               </div>
               <canvas id="zoom" width="800" height="410"></canvas>
@@ -812,7 +812,7 @@
         $(id).hidden = !live;
       $("zoomIdeal").hidden = live;
       $("idealLegend").hidden = live;
-      txt("viewTag", live ? "拖动旋转视角" : "同帧压暗＋参考虚线");
+      txt("viewTag", live ? "视角固定 · 拖动旋转" : "同帧压暗＋参考虚线");
       if (live) {
         txt(
           "actualKey",
@@ -870,15 +870,17 @@
       if (displayed === null) return;
       const c = clip.comparison;
       const pair = Ski3D.lesson(clip, displayed, meta.times);
-      const { def } = pair;
+      const info = pair.def.explain?.(pair.context, mode) ?? {};
+      const def = { ...pair.def, ...info };
       const label = { left: "左侧 · ", right: "右侧 · " }[c.side] || "";
       txt("idealBadge", "3D · " + label + def.title);
-      txt("compareCaption", captions[c.evidence]);
+      txt("compareCaption", info.caption || captions[c.evidence]);
+      txt("guide", info.guide || clip.phases[phase][5] || "");
       const stageLabel = clip.phases[phase][1];
       const heading = document.createElement("b");
       heading.textContent =
         stageLabel + " · " + (mode === "both" ? "对照要点" : mode === "error" ? def.error : def.correct);
-      $("difference").replaceChildren(heading, c.cue || def.cue);
+      $("difference").replaceChildren(heading, info.cue || c.cue || def.cue);
       $("keys").replaceChildren();
       for (const [key, label] of [
         ["error", def.error],
@@ -917,7 +919,6 @@
     $("focusJump").onclick = () => jump(clip.comparison.timing[1]);
     $("plan").onclick = () => {
       overhead = true;
-      planAngle = 0;
       renderRig();
     };
     for (const b of $("views").querySelectorAll("button[data-angle]"))
@@ -987,7 +988,7 @@
       txt("phase", title);
       txt("note", note);
       txt("sync", sync);
-      txt("guide", guideText || "");
+      if (!clip?.comparison) txt("guide", guideText || "");
       [...$("matrix").children].forEach((r, j) =>
         [...r.children].forEach((b, i) => b.classList.toggle("active", j === ci && phase === i - 1)),
       );

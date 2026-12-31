@@ -19,7 +19,7 @@
         [24,"后续","结果及影响","其他部位",[10,100,300,240],"对照板尾"]
       ],
       "tracks":[["line","#29dfcf","左板",[[4,90,130,80,160],[14,88,130,81,161],[27,92,136,84,164]]]],
-      "comparison":{"action":"ski_lag","turn":"left","side":"left","timing":[5,14,24],"evidence":"observed"}
+      "comparison":{"action":"ski_lag","turn":"left","side":"left","timing":[5,14,24],"evidence":"hypothesis"}
     }]
   }]
 }
@@ -27,7 +27,7 @@
 
 - clips 覆盖完整的连续区间。每个专题至少前、中、后三个阶段，尽量用 4–6 个。对应片段用相同列数和阶段顺序。每行 `[代表帧号,短标题,本阶段解说,跨部位同步观察,[x,y,宽,高]]`，可追加第 6 项 `对照说明`。裁框用于缩略图和局部放大，覆盖相邻时刻。只有一个片段时，在 finding 中说明能看到的范围。
 - 每个片段都有与本专题直接相关的动态 tracks。格式 `[类型,颜色,短标签,关键点序列]`。每个关键点 `[帧号,x1,y1,...]`，同一轨迹维度固定。`line` 折线含关节点，`arrow` 从尾到头，`ring` 单点。标签出现在图例。用不同颜色区分滑雪者左右。换弯时按角色拆段或在同步解说中指明内外脚。用脚本共享已核实的坐标，按需组合不同轨迹。轨迹首尾之间线性插值，快速变化要加密，遮挡就拆段。检查中间帧，不能让线条替代原片证据。
-- 每个可演示片段的 comparison 详见 [3D 动作与临时创作](movement-library.md)。优先填写第六列阶段提示。旧报告的第七列和 guideTracks 仅兼容 2D 对照，不与 comparison 混用。完全看不清且无法示意时可省略对照并在正文说明。
+- 每个可演示片段的 comparison 详见 [3D 动作与临时创作](movement-library.md)。没有逐帧提示的动作，优先填写第六列阶段提示。旧报告的第七列和 guideTracks 仅兼容 2D 对照，不与 comparison 混用。完全看不清且无法示意时可省略对照并在正文说明。
 - 裁框默认按阶段插值。跟拍移动快时可给 clip 提供 crops，按帧依次给出 [x,y,宽,高]，共 end-start+1 个。可在顶层提供 timeline，如 [[0,"开头"],[14,"观察换向"]]，补足其他时段和出画位置。省略时按片段生成索引。
 - 用 `python "$S/scripts/render_report.py" frames analysis.json report.html --motion movements.js` 打包无声离线单文件，含全部画面。没有临时动作时去掉 --motion 及文件名。不要把私人数据写入技能。
-- 用 `uv run --with playwright python "$S/scripts/verify_report.py" report.html checks`，默认使用本机 Chrome，或指定环境变量 BROWSER_CHANNEL=chromium 并安装 Playwright Chromium。用图像工具查看每个专题的截图，检查标注位置、遮挡、裁切和可读性。再核对每个结论能否追溯到画面与资料。脚本验证结构、交互和基本几何。另看每个专题的 peak 截图和手机布局，核实叠加对照的动作、部位、方向和阶段。
+- 用 `uv run --with playwright python "$S/scripts/verify_report.py" report.html checks`，默认使用本机 Chrome，或指定环境变量 BROWSER_CHANNEL=chromium 并安装 Playwright Chromium。用图像工具查看每个专题的截图，检查标注位置、遮挡、裁切和可读性。再核对每个结论能否追溯到画面与资料。脚本验证结构、交互、基本几何和 SVG 中实际画出的雪板方向。拖到斜侧面后，核对播放和切换时视角保持稳定，转弯轨迹和局部动作仍在变化。另看每个专题的 peak 截图和手机布局，核实叠加对照的动作、部位、方向和阶段。
