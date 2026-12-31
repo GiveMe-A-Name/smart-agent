@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="zh-CN">
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'"
+  />
   <title>双板滑雪 · 动作复盘</title>
   <style>
     * {
@@ -222,9 +226,10 @@
       align-items: stretch;
     }
     .compare.split {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .panel {
+      min-width: 0;
       background: #0d2532;
       border-radius: 12px;
       padding: 9px;
@@ -369,6 +374,137 @@
         margin-bottom: 12px;
       }
     }
+    .stage button:first-child {
+      font-size: 13px;
+    }
+    #rig {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1.15;
+      touch-action: none;
+      cursor: grab;
+      background: radial-gradient(#fff, #dfedf3);
+      border-radius: 8px;
+    }
+    #rig:active {
+      cursor: grabbing;
+    }
+    #views {
+      display: flex;
+      gap: 3px;
+      align-items: center;
+      flex-wrap: wrap;
+      color: #daebf0;
+    }
+    #views button {
+      font-size: 12px;
+      padding: 4px 6px;
+      border: 0;
+      background: #20483f;
+      color: white;
+    }
+    #views button.selected {
+      background: #aef7da;
+      color: #0e2a29;
+    }
+    #views label {
+      margin-left: auto;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+    }
+    #zoomIdeal[hidden],
+    #idealLegend[hidden] {
+      display: none;
+    }
+    .panel .actualKey {
+      color: #cdeee0;
+      font-size: 12px;
+    }
+    .compare:not(.split) .actualKey {
+      display: none;
+    }
+
+    #modes:not([hidden]) {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #08231f;
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+    #modes button {
+      border: none;
+      padding: 6px 0;
+      color: #c4e4db;
+      background: transparent;
+      font-size: 13px;
+    }
+    #modes .selected {
+      color: #092e2a;
+      background: #b0f5df;
+    }
+    #modes [data-mode="error"].selected {
+      background: #ffceca;
+      color: #70222b;
+    }
+    #modes [data-mode="good"].selected {
+      background: #a1efcd;
+    }
+    #difference {
+      font-size: 12px;
+      color: #cce5df;
+      line-height: 1.65;
+    }
+    #difference b {
+      display: block;
+      color: white;
+      font-size: 13px;
+    }
+    #keys {
+      font-size: 12px;
+      color: #e3f4f0;
+      line-height: 1.5;
+    }
+    #keys i {
+      display: inline-block;
+      width: 16px;
+      border-top: 3px solid #ff8589;
+      margin: 0 5px 3px 0;
+    }
+    #keys i.ok {
+      border-top: 3px dashed #55e1ae;
+    }
+    #views #plan {
+      color: #d3ebe1;
+    }
+    #views #plan.selected {
+      color: #0c4533;
+    }
+    #views input {
+      margin: 0 3px;
+    }
+    #focusJump {
+      font-size: 12px;
+      padding: 4px 8px;
+      color: #cdf8eb;
+      border-color: #4b7b8b;
+      background: #1d4353;
+      align-self: flex-start;
+    }
+    #focusJump:hover {
+      outline-color: #99ddcc;
+    }
+    @media (max-width: 780px) {
+      #rig {
+        max-height: 345px;
+      }
+    }
+    #rig[hidden],
+    #views[hidden],
+    #views label[hidden] {
+      display: none;
+    }
   </style>
   <main>
     <small>▲　双板滑雪　 /　 逐帧复盘</small>
@@ -420,22 +556,38 @@
       </div>
       <div id="detail">
         <section>
-          <div class="row"><small id="stage"></small><button id="swap">看另一个弯的同一动作</button></div>
+          <div class="row">
+            <small id="stage"></small><button id="swap">看另一个弯的同一动作</button>
+          </div>
           <h2 id="phase"></h2>
           <p id="note"></p>
           <div class="compare" id="compare">
             <div class="panel">
               <div class="panel-head">
                 <span class="badge">当前实测</span>
-                <span class="view-tag">原片＋实测实线</span>
+                <span class="view-tag">原片＋动作实线</span>
               </div>
               <canvas id="zoom" width="800" height="410"></canvas>
+              <div id="actualKey" class="actualKey"></div>
+              <div id="difference" hidden></div>
+              <button id="focusJump" hidden>定位差异</button>
             </div>
             <div class="panel ideal" id="idealPanel" hidden>
               <div class="panel-head">
                 <span class="badge" id="idealBadge">正确示范</span>
-                <span class="view-tag">同帧压暗＋参考虚线</span>
+                <span class="view-tag" id="viewTag"></span>
               </div>
+              <div id="modes" hidden role="group" aria-label="动作对照方式">
+                <button data-mode="error">错误动作</button><button data-mode="good">正确动作</button
+                ><button data-mode="both">叠加对照</button>
+              </div>
+              <svg id="rig" viewBox="0 24 500 420" role="img" aria-label="动作示范，拖动旋转视角"></svg>
+              <div id="views">
+                <button data-angle="0">背面</button><button data-angle="180">正面</button
+                ><button data-angle="90">侧面</button><button id="plan" hidden>俯视</button
+                ><label><input type="checkbox" id="bones" checked />虚线骨架</label>
+              </div>
+              <div id="keys" hidden></div>
               <canvas id="zoomIdeal" width="560" height="420"></canvas>
               <div id="idealLegend"></div>
             </div>
@@ -457,12 +609,21 @@
       </div>
     </article>
     <details>
+      <summary>全片时间索引 · 点击定位原片</summary>
+      <p>从完整画面看路线和周围的人。回到对照时，点播放器的「回片段」。</p>
+      <div id="timeline" style="display: flex; flex-wrap: wrap; gap: 8px"></div>
+    </details>
+    <details>
       <summary>哪些地方看不清？参考了哪些资料？</summary>
       <p id="limits"></p>
       <div id="refs"></div>
     </details>
     <footer>离线无声回放 · 文件包含完整影像 · ← → 逐帧，空格播放或暂停 · 标注为画面上的参考线</footer>
   </main>
+  <script>
+    /*ENGINE*/
+    /*MOVEMENTS*/
+  </script>
   <script>
     const [meta, report] = /*DATA*/,
       frames = [/*FRAMES*/];
@@ -529,13 +690,11 @@
         c.drawImage(img, 0, 0);
       }
       const trackList =
-        mode === "ideal"
-          ? segment?.guideTracks || []
-          : $("marks").checked
-            ? segment?.tracks || []
-            : [];
+        mode === "ideal" ? segment?.guideTracks || [] : $("marks").checked ? segment?.tracks || [] : [];
       if (segment && trackList.length) {
-        let unit = Math.max(meta.width, meta.height) / 960;
+        let unit =
+          (Math.max(meta.width, meta.height) / 960) *
+          (el === film ? 1 : Math.min(1, Math.max(0.55, h / 350)));
         for (let [rawType, color, label, keys] of trackList) {
           const isDash = rawType.startsWith("dash-");
           const type = isDash ? rawType.slice(5) : rawType;
@@ -572,7 +731,13 @@
           } else {
             for (let j = 0; j < p.length; j += 2) {
               c.beginPath();
-              c.arc(p[j], p[j + 1], (type === "ring" ? (isDash ? 13 : 17) : isDash ? 4.6 : 4) * unit, 0, 7);
+              c.arc(
+                p[j],
+                p[j + 1],
+                (type === "ring" ? (isDash ? 13 : 17) : isDash ? 4.6 : 4) * unit,
+                0,
+                7,
+              );
               if (isDash && type === "line") {
                 c.fillStyle = "#081d22";
                 c.fill();
@@ -624,11 +789,10 @@
     function choose(j) {
       ti = j;
       topic = report.topics[j];
-      for (let key of ["name", "finding", "mechanism", "exercise", "test"])
-        txt(key, topic[key]);
+      for (let key of ["name", "finding", "mechanism", "exercise", "test"]) txt(key, topic[key]);
       [...$("topics").children].forEach((b, k) => b.classList.toggle("selected", k === j));
       matrix();
-      select(0, topic.clips[0].phases[0][0]);
+      select(0, topic.clips[0].comparison?.timing[1] ?? topic.clips[0].phases[0][0]);
     }
     function select(j, k) {
       pause();
@@ -641,7 +805,21 @@
       txt("range", time(lo) + " – " + time(hi));
       txt("all", clip ? "全片" : "回片段");
       $("swap").disabled = !clip || topic.clips.length < 2;
-      const hasGuide = Boolean(clip?.guideTracks?.length);
+      const live = Boolean(clip?.comparison);
+      const hasGuide = live || Boolean(clip?.guideTracks?.length);
+      displayed = null;
+      for (const id of ["modes", "rig", "views", "keys", "difference", "focusJump", "actualKey", "plan"])
+        $(id).hidden = !live;
+      $("zoomIdeal").hidden = live;
+      $("idealLegend").hidden = live;
+      txt("viewTag", live ? "拖动旋转视角" : "同帧压暗＋参考虚线");
+      if (live) {
+        txt(
+          "actualKey",
+          clip.comparison.legend || [...new Set(clip.tracks.map((t) => t[2]))].join(" · "),
+        );
+        txt("focusJump", "定位差异 · " + time(clip.comparison.timing[1]));
+      }
       $("compare").classList.toggle("split", hasGuide);
       $("idealPanel").hidden = !hasGuide;
       $("zoom").width = hasGuide ? 560 : 800;
@@ -677,6 +855,92 @@
       }
       show(k);
     }
+    let angle = 0,
+      drag = null,
+      displayed = null,
+      mode = "both",
+      overhead = false,
+      planAngle = 0;
+    const captions = {
+      observed: "原片可见这一差异。右图按阶段模拟，幅度为示意。",
+      hypothesis: "待核实的假设。右图演示可能的差异，原片不足以确认。",
+      example: "教学反例。红色动作只为解释区别，不代表视频中有这个问题。",
+    };
+    function renderRig() {
+      if (displayed === null) return;
+      const c = clip.comparison;
+      const pair = Ski3D.lesson(clip, displayed, meta.times);
+      const { def } = pair;
+      const label = { left: "左侧 · ", right: "右侧 · " }[c.side] || "";
+      txt("idealBadge", "3D · " + label + def.title);
+      txt("compareCaption", captions[c.evidence]);
+      const stageLabel = clip.phases[phase][1];
+      const heading = document.createElement("b");
+      heading.textContent =
+        stageLabel + " · " + (mode === "both" ? "对照要点" : mode === "error" ? def.error : def.correct);
+      $("difference").replaceChildren(heading, c.cue || def.cue);
+      $("keys").replaceChildren();
+      for (const [key, label] of [
+        ["error", def.error],
+        ["good", def.correct],
+      ]) {
+        if (mode !== "both" && key !== mode) continue;
+        const icon = document.createElement("i");
+        if (key === "good") icon.className = "ok";
+        $("keys").append(icon, label + "　");
+      }
+      for (const b of $("modes").children) {
+        const on = b.dataset.mode === mode;
+        b.classList.toggle("selected", on);
+        b.setAttribute("aria-pressed", String(on));
+      }
+      txt("plan", ["body", "legs"].includes(def.focus) ? "侧图" : "俯视");
+      $("rig").innerHTML = overhead
+        ? Ski3D.inset(pair, mode, false, planAngle)
+        : Ski3D.model(pair, mode, angle, $("bones").checked) + Ski3D.inset(pair, mode, true);
+      $("bones").parentElement.hidden = overhead;
+      for (const button of $("views").querySelectorAll("button")) {
+        const active =
+          button.id === "plan"
+            ? overhead
+            : !overhead && Math.abs((angle - Number(button.dataset.angle)) % 360) < 0.01;
+        button.classList.toggle("selected", active);
+        button.setAttribute("aria-pressed", String(active));
+      }
+      $("rig").dataset.frame = displayed;
+    }
+    for (const b of $("modes").children)
+      b.onclick = () => {
+        mode = b.dataset.mode;
+        renderRig();
+      };
+    $("focusJump").onclick = () => jump(clip.comparison.timing[1]);
+    $("plan").onclick = () => {
+      overhead = true;
+      planAngle = 0;
+      renderRig();
+    };
+    for (const b of $("views").querySelectorAll("button[data-angle]"))
+      b.onclick = () => {
+        overhead = false;
+        angle = Number(b.dataset.angle);
+        renderRig();
+      };
+    $("bones").onchange = renderRig;
+    $("rig").onpointerdown = (e) => {
+      if (!e.isPrimary) return;
+      drag = [e.clientX, overhead ? planAngle : angle, e.pointerId];
+      $("rig").setPointerCapture(e.pointerId);
+    };
+    $("rig").onpointermove = (e) => {
+      if (drag && drag[2] === e.pointerId) {
+        const nextAngle = (drag[1] + ((e.clientX - drag[0]) * 270) / $("rig").clientWidth) % 360;
+        if (overhead) planAngle = nextAngle;
+        else angle = nextAngle;
+        renderRig();
+      }
+    };
+    $("rig").onlostpointercapture = () => (drag = null);
     async function show(k) {
       n = Math.max(lo, Math.min(hi, k));
       k = n;
@@ -699,15 +963,19 @@
         false,
       ];
       // Follow the skier between the framing boxes of consecutive observations.
-      if (clip && k > clip.phases[phase][0] && phase + 1 < clip.phases.length) {
+      if (clip && !clip.crops && k > clip.phases[phase][0] && phase + 1 < clip.phases.length) {
         const [begin] = clip.phases[phase],
           [end, , , , nextCrop] = clip.phases[phase + 1];
         const progress = (meta.times[k] - meta.times[begin]) / (meta.times[end] - meta.times[begin]);
         crop = crop.map((value, index) => value + progress * (nextCrop[index] - value));
       }
+      if (clip?.crops) crop = clip.crops[k - clip.start];
       draw(film, img, k, clip, null, "actual");
       draw($("zoom"), img, k, clip, crop, "actual");
-      if (clip?.guideTracks?.length) {
+      if (clip?.comparison) {
+        displayed = k;
+        renderRig();
+      } else if (clip?.guideTracks?.length) {
         draw($("zoomIdeal"), img, k, clip, crop, "ideal");
         const badge = $("idealBadge");
         badge.textContent = isOk ? "✓ 当前已到位" : "正确示范";
@@ -769,7 +1037,16 @@
       origin = meta.times[n];
       epoch = performance.now();
     };
-    $("all").onclick = () => (clip ? select(-1, n) : select(0, topic.clips[0].start));
+    let lastClip = 0,
+      lastFrame = 0;
+    function fullVideo(frame) {
+      if (clip) {
+        lastClip = ci;
+        lastFrame = n;
+      }
+      select(-1, frame);
+    }
+    $("all").onclick = () => (clip ? fullVideo(n) : select(lastClip, lastFrame));
     $("swap").onclick = () => {
       let j = (ci + 1) % topic.clips.length;
       select(j, topic.clips[j].phases[phase][0]);
@@ -801,6 +1078,16 @@
       a.rel = "noopener";
       $("refs").append(a, document.createElement("br"));
     }
+    const index = report.timeline?.length
+      ? report.timeline
+      : report.topics
+          .flatMap((t) => t.clips.map((s) => [s.start, t.name + " · " + s.name]))
+          .sort((a, b) => a[0] - b[0]);
+    for (const [k, label] of index)
+      button($("timeline"), time(k) + " · " + label, () => {
+        fullVideo(k);
+        viewer.scrollIntoView();
+      });
     choose(0);
   </script>
 </html>
